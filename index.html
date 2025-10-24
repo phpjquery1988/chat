@@ -1,0 +1,3569 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phoenix Messages - Secure Internal Messaging</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Vue.js 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <!-- Axios CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <style>
+        /* Removed .phoenix-messages-app wrapper, using core CSS variables for theming */
+        :root {
+            /* Light Theme Colors */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f3f4f6;
+            --bg-tertiary: #e5e7eb;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-tertiary: #374151;
+            --border-color: #d1d5db;
+            --hover-bg: #f9fafb;
+            --sidebar-bg: #f8f9fa;
+            --sidebar-hover: #e9ecef;
+            --sidebar-active: #e3f2fd;
+            --accent-blue: #0078D4;
+            --mail-card-bg: #ffffff;
+            --mail-card-hover: #f5f5f5;
+            --sidebar-border: #dee2e6;
+            --header-background: #4bf;
+            --Left-sidemenu-bg: #fafafa;
+            --sidemenu-tab-active: #ebebeb;
+            --fill-bgcolor: #fff;
+            --Left-sidemenu-topborder: #d1d5db;
+            --box-align-background: #ebebeb;
+            --model-input-color: #fff;
+        }
+
+        .dark {
+            /* Dark Theme Colors */
+            --bg-primary: #0b0f14;
+            --bg-secondary: #282828;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b3b3b3;
+            --text-tertiary: #cbcbcb;
+            --border-color: #3a3a3a;
+            --hover-bg: #2a2a2a;
+            --sidebar-bg: #0d141b;
+            --sidebar-hover: #2a2a2a;
+            --sidebar-active: #333333;
+            --accent-blue: #4bf;
+            --mail-card-bg: ##1c1c1c;
+            --mail-card-hover: #262626;
+            --sidebar-border: #1a2733;
+            --header-background: #0b0f14;
+            --Left-sidemenu-bg: #0d141b;
+            --sidemenu-tab-active: #333333;
+            --fill-bgcolor: #000;
+            --Left-sidemenu-topborder: #3a3a3a;
+            --box-align-background: #333333;
+            --model-input-color: #fff;
+        }
+
+        /* Global styles for body */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Ensure no body scrollbars */
+            height: 100vh;
+            width: 100vw;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        /* Scrollbar styles without wrapper */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--text-secondary);
+            }
+
+        /* Draggable modal styles */
+        .draggable-modal {
+            position: fixed;
+            z-index: 1000;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .draggable-handle {
+            cursor: move;
+            user-select: none;
+        }
+
+        /* Rich Text Editor Styles (moved from .phoenix-messages-app) */
+        .rich-editor {
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            padding: 0.75rem;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            outline: none;
+            overflow-y: auto;
+            min-height: 200px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+            .rich-editor:focus {
+                border-color: var(--accent-blue);
+                box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.1);
+            }
+
+            .rich-editor.drag-over {
+                border-color: var(--accent-blue);
+                background-color: var(--bg-secondary);
+            }
+
+        /* Toolbar Styles (moved from .phoenix-messages-app) */
+        .toolbar-button {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 36px;
+        }
+
+            .toolbar-button:hover:not(:disabled) {
+                background-color: var(--hover-bg);
+                border-color: var(--accent-blue);
+            }
+
+            .toolbar-button:focus {
+                outline: none;
+                border-color: var(--accent-blue);
+                box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.1);
+            }
+
+            .toolbar-button:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+        select.toolbar-button {
+            padding-right: 2rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            background-size: 1.25rem;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+
+            select.toolbar-button option {
+                background-color: var(--bg-primary);
+                color: var(--text-primary);
+                padding: 0.5rem;
+            }
+
+        /* Emoji Picker Styles (moved from .phoenix-messages-app) */
+        .emoji-picker {
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            background-color: var(--bg-primary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 100;
+            width: 320px;
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 0.5rem;
+        }
+
+        .emoji-item {
+            font-size: 1.75rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            text-align: center;
+            transition: all 0.2s;
+            line-height: 1;
+        }
+
+            .emoji-item:hover {
+                background-color: var(--hover-bg);
+                transform: scale(1.2);
+            }
+
+        /* Mention Dropdown Styles (moved from .phoenix-messages-app) */
+        .mention-dropdown {
+            position: absolute;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 100;
+            min-width: 250px;
+        }
+
+        .mention-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: background-color 0.2s;
+            font-size: 14px;
+        }
+
+            .mention-item:hover,
+            .mention-item.selected {
+                background-color: var(--hover-bg);
+            }
+
+        /* User Tag Styles (moved from .phoenix-messages-app) */
+        .user-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            background-color: var(--accent-blue);
+            color: white;
+            border-radius: 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+            .user-tag button {
+                color: white;
+                opacity: 0.8;
+                transition: opacity 0.2s;
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 0;
+                display: flex;
+                align-items: center;
+            }
+
+                .user-tag button:hover {
+                    opacity: 1;
+                }
+
+        /* File Drop Zone Styles (moved from .phoenix-messages-app) */
+        .drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.2s;
+            background-color: var(--bg-secondary);
+        }
+
+            .drop-zone.drag-over {
+                border-color: var(--accent-blue);
+                background-color: var(--hover-bg);
+            }
+
+        /* Image Preview Styles (moved from .phoenix-messages-app) */
+        .image-preview {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+            .image-preview img,
+            .image-preview video {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .image-preview .remove-image {
+                position: absolute;
+                top: 0.25rem;
+                right: 0.25rem;
+                background-color: rgba(0, 0, 0, 0.6);
+                color: white;
+                border-radius: 50%;
+                padding: 0.25rem;
+                cursor: pointer;
+                transition: background-color 0.2s;
+                border: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+                .image-preview .remove-image:hover {
+                    background-color: rgba(0, 0, 0, 0.8);
+                }
+
+        /* Original Message Styles (moved from .phoenix-messages-app) */
+        .original-message {
+            border-left: 3px solid var(--accent-blue);
+            padding-left: 1rem;
+            margin-top: 1rem;
+            background-color: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 0.375rem;
+            color: var(--text-secondary);
+        }
+
+        /* Filter Panel Styles (moved from .phoenix-messages-app) */
+        .filter-panel {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .filter-input-panel {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .filter-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+            .filter-input:focus {
+                border-color: var(--accent-blue);
+                box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.1);
+            }
+
+        /* Progress Bar Styles (moved from .phoenix-messages-app) */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: var(--accent-blue);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+            z-index: 9999;
+        }
+
+        /* Toast Notification Styles (moved from .phoenix-messages-app) */
+        .toast {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+            .toast.success {
+                background-color: #10b981;
+                color: white;
+            }
+
+            .toast.error {
+                background-color: #ef4444;
+                color: white;
+            }
+
+        .toast-notification { /* Renamed class for better specificity */
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0; /* Initial state for transition */
+            transform: translateX(100%); /* Initial state for transition */
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+
+            .toast-notification.show {
+                opacity: 1;
+                transform: translateX(0);
+            }
+
+            .toast-notification.success {
+                background-color: #10b981;
+                color: white;
+            }
+
+            .toast-notification.error {
+                background-color: #ef4444;
+                color: white;
+            }
+
+            .toast-notification.info {
+                background-color: #3b82f6; /* Blue for info */
+                color: white;
+            }
+
+            .toast-notification.warning {
+                background-color: #f59e0b; /* Amber for warning */
+                color: white;
+            }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Loading Overlay Styles (moved from .phoenix-messages-app) */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            cursor: wait;
+        }
+
+            .loading-overlay .spinner {
+                width: 50px;
+                height: 50px;
+                border: 4px solid rgba(255, 255, 255, 0.3);
+                border-top-color: white;
+                border-radius: 50%;
+                animation: spin 0.8s linear infinite;
+            }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Fade Transition (moved from .phoenix-messages-app) */
+        .fade-enter-active,
+        .fade-leave-active {
+            transition: opacity 0.3s;
+        }
+
+        .fade-enter-from,
+        .fade-leave-to {
+            opacity: 0;
+        }
+
+        /* Custom styles for message editor toolbar buttons */
+        .formatting-toolbar button.format-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0px 0px;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            min-width: 32px; /* Ensure buttons have a minimum width */
+            min-height: 32px; /* Ensure buttons have a minimum height */
+            height: 30px;
+        }
+
+            .formatting-toolbar button.format-btn:hover {
+                background-color: var(--hover-bg);
+                border-color: var(--accent-blue);
+            }
+
+            .formatting-toolbar button.format-btn svg {
+                width: 16px;
+                height: 16px;
+            }
+
+        .message-editor-container {
+            position: relative;
+        }
+
+        .emoji-btn {
+            font-size: 1rem;
+            padding: 0.25rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+            .emoji-btn:hover {
+                transform: scale(1.2);
+            }
+
+        /* Multi-Select Dropdown Styles (moved from .phoenix-messages-app) */
+        .multi-select-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .multi-select-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            min-height: 38px;
+        }
+
+            .multi-select-input:focus {
+                outline: none;
+                border-color: var(--accent-blue);
+                box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.1);
+            }
+
+        .multi-select-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.125rem 0.5rem;
+            background-color: var(--accent-blue);
+            color: white;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+        }
+
+            .multi-select-tag button {
+                background: none;
+                border: none;
+                color: white;
+                cursor: pointer;
+                padding: 0;
+                margin-left: 0.25rem;
+                font-size: 1rem;
+                line-height: 1;
+            }
+
+        .multi-select-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 0.25rem;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .multi-select-search {
+            position: sticky;
+            top: 0;
+            padding: 0.5rem;
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+            .multi-select-search input {
+                width: 100%;
+                padding: 0.375rem;
+                border: 1px solid var(--border-color);
+                border-radius: 0.25rem;
+                background-color: var(--bg-secondary);
+                color: var(--text-primary);
+                font-size: 0.875rem;
+            }
+
+        .multi-select-option {
+            padding: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+        }
+
+            .multi-select-option:hover {
+                background-color: var(--hover-bg);
+            }
+
+            .multi-select-option input[type="checkbox"] {
+                margin: 0;
+            }
+
+        .folder-active, .folder-item {
+            color: var(--text-primary);
+        }
+
+            .folder-item:hover,
+            button.folder-active {
+                background: var(--sidemenu-tab-active);
+            }
+
+        label.box-align {
+            padding: 9px;
+            background: var(--box-align-background);
+            border-radius: 6px;
+            color: var(--text-primary);
+        }
+        .model-input {
+            background: var( --accent-blue);
+            color: var(--model-input-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Removed parent wrapper with phoenix-messages-app class -->
+    <div id="app"></div>
+
+    <!-- ========================================
+         COMPONENT TEMPLATES (Separated for easy editing)
+         ======================================== -->
+    <!-- Template 1: Header Component -->
+    <script type="text/html" id="header-template">
+        <header class="flex items-center justify-between px-4 py-3 text-white" style="background-color: var(--header-background);">
+            <div class="flex items-center gap-3">
+                <!-- Mobile menu toggle - fixed to work properly -->
+                <button type="button" @click="$emit('toggle-mobile-sidebar')" class="md:hidden p-1 hover:bg-blue-700 rounded">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <!-- Desktop sidebar toggle -->
+                <button type="button" @click="$emit('toggle-sidebar')" class="hidden md:block p-1 hover:bg-blue-700 rounded">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+                </svg>
+                <div>
+                    <h1 class="text-xl font-semibold">Phoenix Messages</h1>
+                    <p class="text-xs opacity-90">Secure internal messaging</p>
+                </div>
+            </div>
+
+            <!-- Search bar - added mobile filter icon -->
+            <div class="flex-1 max-w-xl mx-4 hidden md:block">
+                <div class="relative">
+                    <input :value="searchQuery"
+                           @input="$emit('update:searchQuery', $event.target.value)"
+                           type="text"
+                           placeholder="Search messages..."
+                           class="w-full px-4 py-2 pl-10 pr-10 rounded-md outline-none text-gray-900">
+                    <svg class="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <button type="button"
+                            @click="$emit('toggle-search-filters')"
+                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            title="Advanced filters">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile search with filter icon -->
+            <div class="flex-1 mx-2 md:hidden">
+                <button type="button"
+                        @click="$emit('toggle-search-filters')"
+                        class="p-2 hover:bg-blue-700 rounded"
+                        title="Search and filters">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Right side actions -->
+            <div class="flex items-center gap-2">
+                <!-- New Email button -->
+                <button type="button"
+                        @click="$emit('compose')"
+                        class="hidden md:flex items-center gap-2 px-4 py-2 bg-white text-blue-600 hover:bg-blue-50 rounded-md font-semibold transition-colors shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
+                    <span>New Email</span>
+                </button>
+
+                <!-- Layout menu button - fixed to work properly -->
+                <div class="relative">
+                    <button type="button"
+                            @click="$emit('toggle-layout-menu')"
+                            class="hidden md:flex items-center gap-1 px-3 py-2 rounded-md hover:bg-blue-700 transition-colors"
+                            title="Change layout">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                        <span class="text-sm">Layout</span>
+                    </button>
+                </div>
+                <!-- Theme toggle -->
+                <button type="button"
+                        @click="$emit('toggle-theme')"
+                        class="p-2 rounded-md hover:bg-blue-700 transition-colors"
+                        title="Toggle theme">
+                    <svg v-if="!isDark" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                    <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+    </script>
+
+    <!-- Template 2: Left Menu Component -->
+    <script type="text/html" id="left-menu-template">
+        <div class="h-full flex flex-col" style="background-color: var(--Left-sidemenu-bg); width: 250px; border-top: 1px solid var(--Left-sidemenu-topborder);">
+            <div class="p-4">
+                <!-- Removed New Email button from sidebar since it's now in header -->
+                <!-- Folder navigation -->
+                <nav class="space-y-1">
+                    <button v-for="folder in folders"
+                            :key="folder.id"
+                            type="button"
+                            @click="$emit('folder-change', folder.id)"
+                            :class="[
+              'w-full flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium transition-colors',
+              currentFolder === folder.id ? 'folder-active' : 'folder-item'
+            ]">
+                        <div class="flex items-center">
+                            <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="folder.icon" />
+                            </svg>
+                            <span>{{ folder.name }}</span>
+                        </div>
+                        <span v-if="folder.count > 0" class="badge">{{ folder.count }}</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </script>
+
+    <!-- Template 3: Mail Card Component -->
+    <script type="text/html" id="mail-card-template">
+        <div>
+            <!-- Made entire card clickable to expand/select -->
+            <div @click="handleCardClick"
+                 class="flex items-start gap-3 p-4 cursor-pointer transition-colors"
+                 :style="{
+          backgroundColor: isSelected ? 'var(--sidebar-active)' : (mail.read ? 'var(--mail-card-bg)' : 'var(--bg-primary)'),
+          borderBottom: '1px solid var(--border-color)'
+        }"
+                 @mouseenter="hover = true"
+                 @mouseleave="hover = false">
+                <div class="flex-shrink-0">
+                    <div class="w-10 h-10 rounded-full text-white flex items-center justify-center font-semibold text-sm"
+                         :style="{ backgroundColor: 'var(--accent-blue)' }">
+                        {{ mail.avatar }}
+                    </div>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="font-semibold text-sm truncate" :style="{ color: mail.read ? 'var(--text-secondary)' : 'var(--text-primary)' }">
+                            {{ mail.from }}
+                        </h3>
+                        <span class="text-xs flex-shrink-0 ml-2" :style="{ color: 'var(--text-secondary)' }">
+                            {{ formatDate(mail.date) }}
+                        </span>
+                    </div>
+                    <p class="text-sm font-medium truncate mb-1" :style="{ color: mail.read ? 'var(--text-secondary)' : 'var(--text-primary)' }">
+                        {{ mail.subject }}
+                    </p>
+                    <p class="text-sm truncate" :style="{ color: 'var(--text-secondary)' }">
+                        {{ mail.body.substring(0, 100) }}...
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <button @click.stop="toggleExpanded"
+                            class="transition-colors"
+                            :style="{ color: 'var(--text-secondary)' }"
+                            :title="expanded ? 'Collapse' : 'Expand'">
+                        <svg v-if="!expanded" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                        <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                        </svg>
+                    </button>
+                    <button @click.stop="$emit('toggle-star', mail)"
+                            class="transition-colors"
+                            :style="{ color: mail.starred ? '#fbbf24' : 'var(--text-secondary)' }">
+                        <svg v-if="mail.starred" class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                            <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                        </svg>
+                        <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Expanded view for two-column layout -->
+            <div v-if="expanded" class="expanded-mail p-4" :style="{ borderBottom: '1px solid var(--border-color)', backgroundColor: 'var(--bg-secondary)' }">
+                <div class="prose prose-sm max-w-none">
+                    <div class="whitespace-pre-wrap text-sm leading-relaxed" :style="{ color: 'var(--text-tertiary)' }" v-html="mail.body"></div>
+                </div>
+                <div class="mt-4 flex gap-2">
+                    <button type="button"
+                            @click.stop="$emit('reply', mail)"
+                            class="px-3 py-1 rounded text-sm transition-colors"
+                            :style="{ backgroundColor: 'var(--accent-blue)', color: 'white' }">
+                        Reply
+                    </button>
+                </div>
+            </div>
+        </div>
+    </script>
+
+    <!-- Template 4: Mail List Component -->
+    <script type="text/html" id="mail-list-template">
+        <div class="flex flex-col h-full" :style="{ backgroundColor: 'var(--bg-primary)' }">
+            <!-- Toolbar -->
+            <div class="flex items-center gap-2 p-3" :style="{
+  borderBottom: '1px solid var(--border-color)',
+  borderTop: '1px solid var(--Left-sidemenu-topborder)'
+}">
+                <!-- Added functionality to toolbar buttons -->
+                <button type="button"
+                        @click="markAllAsRead"
+                        class="toolbar-button"
+                        title="Mark all as read">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76" />
+                    </svg>
+                </button>
+                <button type="button"
+                        @click="toggleStarSelected"
+                        class="toolbar-button"
+                        title="Star selected">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                    </svg>
+                </button>
+                <button type="button"
+                        @click="deleteSelected"
+                        class="toolbar-button"
+                        title="Delete selected">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                </button>
+                <div class="flex-1"></div>
+                <select v-model="sortBy" @change="$emit('sort-change', sortBy)" class="toolbar-button text-sm">
+                    <option value="date-desc">Newest First</option>
+                    <option value="date-asc">Oldest First</option>
+                    <option value="subject">Subject</option>
+                    <option value="from">From</option>
+                </select>
+            </div>
+
+            <div class="flex-1 overflow-y-auto" @scroll="$emit('scroll', $event)">
+                <mail-card-component v-for="mail in mails"
+                                     :key="mail.id"
+                                     :mail="mail"
+                                     :is-selected="selectedMail?.id === mail.id"
+                                     @select="$emit('select', $event)"
+                                     @toggle-star="$emit('toggle-star', $event)"
+                                     @reply="$emit('reply', $event)" />
+                <div v-if="mails.length === 0" class="p-8 text-center" :style="{ color: 'var(--text-secondary)' }">
+                    <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                    </svg>
+                    <p>No messages found</p>
+                </div>
+                <div v-if="isLoadingMore" class="p-4 text-center" :style="{ color: 'var(--text-secondary)' }">
+                    Loading more messages...
+                </div>
+            </div>
+        </div>
+    </script>
+
+    <!-- Template 5: View Mail Component -->
+    <script type="text/html" id="view-mail-template">
+        <div v-if="mail" class="flex flex-col h-full" :style="{
+  backgroundColor: 'var(--bg-primary)',
+  borderLeft: '1px solid var(--border-color)'
+}">
+            <div class="flex items-center justify-between p-3" :style="{
+  borderBottom: '1px solid var(--border-color)',
+  borderTop: '1px solid var(--Left-sidemenu-topborder)'
+}">
+                <div class="flex items-center gap-3">
+                    <button @click="$emit('close')" class="lg:hidden" :style="{ color: 'var(--text-primary)' }">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+
+                    <div class="flex items-center gap-1">
+                        <button @click="$emit('prev')"
+                                :disabled="!canNavigate.prev"
+                                class="p-2 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                                :style="{ color: 'var(--text-primary)' }"
+                                title="Previous message">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+                        <button @click="$emit('next')"
+                                :disabled="!canNavigate.next"
+                                class="p-2 rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                                :style="{ color: 'var(--text-primary)' }"
+                                title="Next message">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                    <h2 class="text-lg font-semibold" :style="{ color: 'var(--text-primary)' }">{{ mail.subject }}</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button @click="$emit('open-window')"
+                            class="p-2 transition-colors"
+                            :style="{ color: 'var(--text-secondary)' }"
+                            title="Open in new window">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                    </button>
+                    <button @click="$emit('toggle-star', mail)"
+                            class="p-2 transition-colors"
+                            :style="{ color: mail.starred ? '#fbbf24' : 'var(--text-secondary)' }"
+                            title="Star">
+                        <svg v-if="mail.starred" class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                            <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                        </svg>
+                        <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                        </svg>
+                    </button>
+                    <button @click="$emit('mark-unread')"
+                            class="p-2 transition-colors"
+                            :style="{ color: 'var(--text-secondary)' }"
+                            title="Mark as unread">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </button>
+                    <button @click="$emit('delete')"
+                            class="p-2 transition-colors"
+                            :style="{ color: 'var(--text-secondary)' }"
+                            title="Delete">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6">
+                <div class="max-w-3xl">
+                    <div class="flex items-start gap-4 mb-6">
+                        <div class="w-12 h-12 rounded-full text-white flex items-center justify-center font-semibold"
+                             :style="{ backgroundColor: 'var(--accent-blue)' }">
+                            {{ mail.avatar }}
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between mb-1">
+                                <h3 class="font-semibold" :style="{ color: 'var(--text-primary)' }">{{ mail.from }}</h3>
+                            </div>
+                            <p class="text-sm" :style="{ color: 'var(--text-secondary)' }">{{ mail.email }}</p>
+                            <p class="text-sm mt-1" :style="{ color: 'var(--text-secondary)' }">To: me</p>
+                        </div>
+                    </div>
+
+                    <div class="prose prose-sm max-w-none">
+                        <div class="whitespace-pre-wrap leading-relaxed" :style="{ color: 'var(--text-tertiary)' }" v-html="mail.body"></div>
+                    </div>
+
+                    <!-- Reply History -->
+                    <div v-if="mail.replies && mail.replies.length > 0" class="mt-8 space-y-6">
+                        <!-- Fixed reply history expand/collapse functionality -->
+                        <button type="button"
+                                @click="repliesCollapsed = !repliesCollapsed"
+                                class="flex items-center gap-2 text-sm font-medium mb-4 transition-colors hover:opacity-80"
+                                :style="{ color: 'var(--accent-blue)' }">
+                            <svg class="w-4 h-4 transition-transform" :class="{ 'rotate-180': !repliesCollapsed }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                            {{ repliesCollapsed ? 'Show' : 'Hide' }} {{ mail.replies.length }} {{ mail.replies.length === 1 ? 'reply' : 'replies' }}
+                        </button>
+
+                        <div v-if="!repliesCollapsed">
+                            <div v-for="reply in mail.replies" :key="reply.id" class="pl-8 mb-4" :style="{ borderLeft: '3px solid var(--accent-blue)' }">
+                                <div class="flex items-start gap-4 mb-2">
+                                    <div class="w-10 h-10 rounded-full text-white flex items-center justify-center font-semibold text-sm"
+                                         :style="{ backgroundColor: 'var(--accent-blue)' }">
+                                        {{ reply.avatar }}
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <h4 class="font-semibold text-sm" :style="{ color: 'var(--text-primary)' }">{{ reply.from }}</h4>
+                                            <span class="text-xs" :style="{ color: 'var(--text-secondary)' }">{{ formatFullDate(reply.date) }}</span>
+                                        </div>
+                                        <p class="text-sm" :style="{ color: 'var(--text-secondary)' }">{{ reply.email }}</p>
+                                    </div>
+                                </div>
+                                <div class="whitespace-pre-wrap text-sm leading-relaxed pl-14" :style="{ color: 'var(--text-tertiary)' }">{{ reply.body }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 flex items-center justify-between text-sm" :style="{ borderTop: '1px solid var(--border-color)', color: 'var(--text-secondary)' }">
+                        <p>{{ formatFullDate(mail.date) }}</p>
+                    </div>
+
+                    <div class="mt-8 pt-6" :style="{ borderTop: '1px solid var(--border-color)' }">
+                        <div class="flex gap-3">
+                            <button @click="$emit('reply', mail)"
+                                    class="px-4 py-2 text-white rounded-md transition-colors font-medium text-sm"
+                                    :style="{ backgroundColor: 'var(--accent-blue)' }">
+                                <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                                </svg>
+                                Reply
+                            </button>
+                            <button @click="$emit('reply-all', mail)"
+                                    class="px-4 py-2 rounded-md transition-colors font-medium text-sm"
+                                    :style="{ border: '1px solid var(--border-color)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-primary)' }">
+                                <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                                </svg>
+                                Reply All
+                            </button>
+                            <button @click="$emit('forward')"
+                                    class="px-4 py-2 rounded-md transition-colors font-medium text-sm"
+                                    :style="{ border: '1px solid var(--border-color)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-primary)' }">
+                                <svg class="w-4 h-4 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-7H6" />
+                                </svg>
+                                Forward
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div v-else class="flex items-center justify-center h-full" :style="{ backgroundColor: 'var(--bg-primary)' }">
+            <div class="text-center" :style="{ color: 'var(--text-secondary)' }">
+                <svg class="w-24 h-24 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                <p class="text-lg">Select a message to read</p>
+            </div>
+        </div>
+    </script>
+
+    <!-- Template 6: New Mail Component -->
+    <script type="text/html" id="new-mail-template">
+        <div class="h-full flex flex-col" :style="{
+  backgroundColor: 'var(--bg-primary)',
+  border: '1px solid var(--border-color)'
+}">
+            <div class="flex items-center justify-between p-4" :style="{ borderBottom: '1px solid var(--border-color)' }">
+                <h2 class="text-lg font-semibold" :style="{ color: 'var(--text-primary)' }">
+                    {{ replyTo ? (replyTo.replyAll ? 'Reply All' : 'Reply') : 'New Message' }}
+                </h2>
+                <div class="flex gap-2">
+                    <button type="button"
+                            @click="$emit('open-window')"
+                            class="p-2 rounded-md transition-colors"
+                            :style="{ color: 'var(--text-secondary)' }"
+                            title="Open in new window">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                    </button>
+                    <button type="button"
+                            @click="$emit('close')"
+                            class="p-2 rounded-md transition-colors"
+                            :style="{ color: 'var(--text-secondary)' }">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4">
+                <form @submit.prevent="handleSubmit" class="space-y-4">
+                    <!-- Send as BOLO -->
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox"
+                               v-model="sendAsBolo"
+                               id="sendAsBolo"
+                               class="w-4 h-4">
+                        <label for="sendAsBolo" class="text-sm font-medium" :style="{ color: 'var(--text-primary)' }">Send as BOLO</label>
+                    </div>
+
+                    <!-- Send to Juris -->
+                    <div>
+                        <label class="block text-sm font-medium mb-1" :style="{ color: 'var(--text-primary)' }">Send to Juris</label>
+                        <select v-model="selectedJuris"
+                                class="w-full p-2 rounded-md text-sm"
+                                :style="{ border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }">
+                            <option value="">Select Jurisdiction</option>
+                            <option v-for="juris in jurisdictions" :key="juris" :value="juris">{{ juris }}</option>
+                        </select>
+                    </div>
+
+                    <!-- PF (Multiple selection with search) -->
+                    <div>
+                        <label class="block text-sm font-medium mb-1 hidden" :style="{ color: 'var(--text-primary)' }">PF</label>
+                        <div class="relative hidden">
+                            <input v-model="pfSearch"
+                                   @input="filterPF"
+                                   @focus="showPFDropdown = true"
+                                   type="text"
+                                   class="w-full p-2 rounded-md text-sm"
+                                   :style="{ border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }"
+                                   placeholder="Search and select PF...">
+                            <div v-if="showPFDropdown && filteredPF.length > 0"
+                                 class="absolute top-10 left-1/2 transform -translate-x-1/2 w-full max-h-80 overflow-y-auto filter-input-panel z-50"
+                                 :style="{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)' }">
+                                <button type="button"
+                                        v-for="user in filteredPF"
+                                        :key="user.id"
+                                        @click="addPF(user)"
+                                        class="w-full text-left px-3 py-2 text-sm hover:bg-opacity-80 transition-colors"
+                                        :style="{ color: 'var(--text-primary)' }"
+                                        @mouseenter="$event.target.style.backgroundColor = 'var(--hover-bg)'"
+                                        @mouseleave="$event.target.style.backgroundColor = 'transparent'">
+                                    {{ user.pf }} - {{ user.name }}
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Selected PF Tags -->
+                        <div v-if="selectedPFList.length > 0" class="mt-2 flex flex-wrap gap-2">
+                            <div v-for="pf in selectedPFList" :key="pf.id" class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs" :style="{ backgroundColor: 'var(--accent-blue)', color: 'white' }">
+                                {{ pf.pf }} - {{ pf.name }}
+                                <button type="button" @click="removePF(pf)" class="ml-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Unit (Multiple selection with search) -->
+                    <div>
+                        <label class="block text-sm font-medium mb-1 hidden" :style="{ color: 'var(--text-primary)' }">Unit</label>
+                        <div class="relative hidden">
+                            <input v-model="unitSearch"
+                                   @focus="showUnitDropdown = true"
+                                   type="text"
+                                   class="w-full p-2 rounded-md text-sm"
+                                   :style="{ border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }"
+                                   placeholder="Search and select Unit...">
+                            <div v-if="showUnitDropdown"
+                                 class="absolute top-10 left-1/2 transform -translate-x-1/2 w-full max-h-80 overflow-y-auto filter-input-panel z-50"
+                                 :style="{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)' }">
+                                <button type="button"
+                                        v-for="unit in availableUnits"
+                                        :key="unit"
+                                        @click="addUnit(unit)"
+                                        class="w-full text-left px-3 py-2 text-sm hover:bg-opacity-80 transition-colors"
+                                        :style="{ color: 'var(--text-primary)' }"
+                                        @mouseenter="$event.target.style.backgroundColor = 'var(--hover-bg)'"
+                                        @mouseleave="$event.target.style.backgroundColor = 'transparent'">
+                                    {{ unit }}
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Selected Unit Tags -->
+                        <div v-if="selectedUnits.length > 0" class="mt-2 flex flex-wrap gap-2">
+                            <div v-for="unit in selectedUnits" :key="unit" class="inline-flex items-center gap-1 px-2 py-1 rounded text-xs" :style="{ backgroundColor: 'var(--accent-blue)', color: 'white' }">
+                                {{ unit }}
+                                <button type="button" @click="removeUnit(unit)" class="ml-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- To (Users with search and multiple selection) -->
+                    <div class="flex items-center gap-3 w-full">
+                        <label class="text-sm font-medium text-right box-align" @click="openModal" id="triggerLabel">To</label>
+                        <div class="relative flex-1">
+                            <!-- Input container with underline style -->
+                            <div class="flex items-center flex-wrap gap-2 border-b-2 border-blue-600 px-2 py-1"
+                                 :style="{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }">
+                                <!-- Selected users as tags -->
+                                <div v-for="user in selectedToUsers"
+                                     :key="user.id"
+                                     class="flex items-center gap-1 px-2 py-1 rounded-full text-sm model-input">
+                                    <span class="font-medium">{{ user.name }}</span>
+                                    <button type="button" @click="removeToUser(user)">
+                                        <svg class="w-3 h-3 text-white-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
+
+                                <!-- Search input -->
+                                <input v-model="toSearch"
+                                       @input="filterToUsers"
+                                       @focus="showToDropdown = true"
+                                       type="text"
+                                       placeholder="Add recipients..."
+                                       class="flex-1 bg-transparent outline-none text-sm" />
+                            </div>
+
+                            <!-- Dropdown -->
+                            <div v-if="showToDropdown && filteredToUsers.length > 0"
+                                 class="absolute mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg z-50 max-h-60 overflow-y-auto">
+                                <button type="button"
+                                        v-for="user in filteredToUsers"
+                                        :key="user.id"
+                                        @click="addToUser(user)"
+                                        class="w-full text-left px-3 py-2 text-sm hover:bg-blue-50 flex items-center gap-2">
+                                    <div class="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-xs font-semibold text-white">
+                                        {{ user.avatar }}
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">{{ user.name }}</div>
+                                        <div class="text-xs text-gray-500">{{ user.email }}</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Subject -->
+                    <div>
+                        <label class="block text-sm font-medium mb-1" :style="{ color: 'var(--text-primary)' }">Subject</label>
+                        <input v-model="subject"
+                               type="text"
+                               class="w-full p-2 rounded-md text-sm"
+                               :style="{ border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }"
+                               placeholder="Subject">
+                    </div>
+
+                    <!-- Message Content -->
+                    <div>
+                        <label class="block text-sm font-medium mb-1" :style="{ color: 'var(--text-primary)' }">Message</label>
+                        <div class="message-editor-container">
+                            <!-- Formatting Toolbar -->
+                            <div class="formatting-toolbar flex flex-wrap gap-2 mb-2 p-2 rounded-md" :style="{ backgroundColor: 'var(--bg-secondary)' }">
+                                <select v-model="fontSize" @change="applyFormat('fontSize', fontSize)" class="text-xs px-2 py-1 rounded" :style="{ border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }">
+                                    <option value="12px">12px</option>
+                                    <option value="14px">14px</option>
+                                    <option value="16px">16px</option>
+                                    <option value="18px">18px</option>
+                                    <option value="20px">20px</option>
+                                </select>
+
+                                <select v-model="fontFamily" @change="applyFormat('fontFamily', fontFamily)" class="text-xs px-2 py-1 rounded" :style="{ border: '1px solid var(--border-color)', backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }">
+                                    <option value="Arial">Arial</option>
+                                    <option value="Times New Roman">Times New Roman</option>
+                                    <option value="Courier New">Courier New</option>
+                                    <option value="Georgia">Georgia</option>
+                                </select>
+
+                                <label class="relative w-8 h-8 flex items-center justify-center border border-[var(--border-color)] rounded-md cursor-pointer transition" :style="{backgroundColor: 'var(--fill-bgcolor)'}">
+                                    <!-- Color input -->
+                                    <input v-model="textColor"
+                                           @change="applyFormat('foreColor', textColor)"
+                                           type="color"
+                                           class="absolute inset-0 w-full h-full opacity-0 cursor-pointer rounded-full"
+                                           title="Text Color" />
+                                    <div class="w-3 h-3 rounded-full border border-gray-300" style="background: rgb(239 102 108);"></div>
+                                </label>
+
+                                <button type="button" @click="applyFormat('bold')" class="format-btn" title="Bold">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M11 5H7v10h4a5 5 0 000-10zm-1 8H9V7h1a3 3 0 010 6z" />
+                                    </svg>
+                                </button>
+
+                                <button type="button" @click="applyFormat('italic')" class="format-btn" title="Italic">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M11 3h4v2h-1.5l-3 10H12v2H8v-2h1.5l3-10H11V3z" />
+                                    </svg>
+                                </button>
+
+                                <button type="button" @click="applyFormat('underline')" class="format-btn" title="Underline">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M10 15a5 5 0 01-5-5V3h2v7a3 3 0 006 0V3h2v7a5 5 0 01-5 5zm-5 2h10v2H5v-2z" />
+                                    </svg>
+                                </button>
+
+                                <button type="button" @click="insertErrorBox" class="format-btn" title="Error Box">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+
+                                <button type="button" @click="insertSuccessBox" class="format-btn" title="Success Box">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+
+                                <button type="button" @click="showEmojiPicker = !showEmojiPicker" class="format-btn emoji-btn" title="Emoji">
+                                    😊
+                                </button>
+                            </div>
+
+                            <!-- Emoji Picker -->
+                            <div v-if="showEmojiPicker" class="emoji-picker">
+                                <div class="emoji-grid">
+                                    <button type="button" v-for="emoji in emojis" :key="emoji" @click="insertEmoji(emoji)" class="emoji-btn">
+                                        {{ emoji }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Content Editable Area -->
+                            <div ref="editor"
+                                 contenteditable="true"
+                                 @input="updateMessage"
+                                 @keyup="handleMention"
+                                 class="message-editor"
+                                 :style="{
+                  border: '1px solid var(--border-color)',
+                  backgroundColor: 'var(--bg-primary)',
+                  color: 'var(--text-primary)',
+                  minHeight: '200px',
+                  maxHeight: '400px',
+                  overflowY: 'auto',
+                  padding: '12px',
+                  borderRadius: '0.375rem',
+                  outline: 'none'
+                }"
+                                 placeholder="Type your message..."></div>
+
+                            <!-- Mention Dropdown -->
+                            <div v-if="showMentionDropdown"
+                                 class="mention-dropdown"
+                                 :style="{
+                     left: mentionPosition.x + 'px',
+                     top: mentionPosition.y + 'px'
+                   }">
+                                <button type="button"
+                                        v-for="user in mentionUsers"
+                                        :key="user.id"
+                                        @click="insertMention(user)"
+                                        class="mention-item w-full text-left px-3 py-2 text-sm hover:bg-opacity-80 transition-colors"
+                                        :style="{ color: 'var(--text-primary)' }"
+                                        @mouseenter="$event.target.style.backgroundColor = 'var(--hover-bg)'"
+                                        @mouseleave="$event.target.style.backgroundColor = 'transparent'">
+                                    @{{ user.name }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- File Attachments -->
+                    <div>
+                        <label class="block text-sm font-medium mb-1" :style="{ color: 'var(--text-primary)' }">Attachments</label>
+                        <div @drop.prevent="handleDrop"
+                             @dragover.prevent
+                             @dragenter="dragActive = true"
+                             @dragleave="dragActive = false"
+                             class="border-2 border-dashed rounded-md p-4 text-center transition-colors"
+                             :style="{
+                borderColor: dragActive ? 'var(--accent-blue)' : 'var(--border-color)',
+                backgroundColor: dragActive ? 'var(--hover-bg)' : 'transparent'
+              }">
+                            <input ref="fileInput"
+                                   type="file"
+                                   multiple
+                                   accept="image/*,video/*"
+                                   @change="handleFileSelect"
+                                   class="hidden">
+                            <button type="button"
+                                    @click="$refs.fileInput.click()"
+                                    class="text-sm"
+                                    :style="{ color: 'var(--accent-blue)' }">
+                                Click to upload or drag and drop files here
+                            </button>
+                            <p class="text-xs mt-1" :style="{ color: 'var(--text-secondary)' }">Images and videos supported</p>
+                        </div>
+
+                        <!-- Attached Files Preview -->
+                        <div v-if="attachments.length > 0" class="mt-2 space-y-2">
+                            <div v-for="(file, index) in attachments" :key="index" class="flex items-center gap-2 p-2 rounded" :style="{ backgroundColor: 'var(--bg-secondary)' }">
+                                <img v-if="file.type.startsWith('image/')" :src="file.preview" class="w-12 h-12 object-cover rounded">
+                                <video v-else-if="file.type.startsWith('video/')" :src="file.preview" class="w-12 h-12 object-cover rounded"></video>
+                                <div class="flex-1">
+                                    <p class="text-sm" :style="{ color: 'var(--text-primary)' }">{{ file.name }}</p>
+                                    <p class="text-xs" :style="{ color: 'var(--text-secondary)' }">{{ formatFileSize(file.size) }}</p>
+                                </div>
+                                <button type="button" @click="removeFile(index)" :style="{ color: 'var(--text-secondary)' }">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Original Message (for replies) -->
+                    <div v-if="replyTo" class="mt-4 p-3 rounded-md" :style="{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border-color)' }">
+                        <div class="text-xs font-semibold mb-2" :style="{ color: 'var(--text-secondary)' }">
+                            Original Message
+                        </div>
+                        <div class="text-xs mb-1" :style="{ color: 'var(--text-secondary)' }">
+                            <strong>From:</strong> {{ replyTo.from }}
+                        </div>
+                        <div class="text-xs mb-1" :style="{ color: 'var(--text-secondary)' }">
+                            <strong>Date:</strong> {{ formatDate(replyTo.date) }}
+                        </div>
+                        <div class="text-xs mb-1" :style="{ color: 'var(--text-secondary)' }">
+                            <strong>Subject:</strong> {{ replyTo.subject }}
+                        </div>
+                        <div class="text-xs mt-2 p-2 rounded" :style="{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-tertiary)' }">
+                            {{ replyTo.body }}
+                        </div>
+                    </div>
+
+                    <!-- Send Options -->
+                    <div class="flex items-center gap-4">
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox"
+                                   v-model="sendAsTextMessage"
+                                   id="sendAsText"
+                                   class="w-4 h-4">
+                            <label for="sendAsText" class="text-sm" :style="{ color: 'var(--text-primary)' }">Send as Text Message</label>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox"
+                                   v-model="sendAsEmail"
+                                   id="sendAsEmail"
+                                   class="w-4 h-4">
+                            <label for="sendAsEmail" class="text-sm" :style="{ color: 'var(--text-primary)' }">Send as Email</label>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-2 pt-4">
+                        <button type="submit"
+                                class="px-4 py-2 rounded-md font-medium text-sm transition-colors"
+                                :style="{ backgroundColor: 'var(--accent-blue)', color: 'white' }">
+                            Send Email
+                        </button>
+                        <button type="button"
+                                @click="sendAsShiftNotes"
+                                class="px-4 py-2 rounded-md font-medium text-sm transition-colors"
+                                :style="{ border: '1px solid var(--border-color)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-primary)' }">
+                            Send as Shift Notes
+                        </button>
+                        <button type="button"
+                                @click="$emit('close')"
+                                class="px-4 py-2 rounded-md font-medium text-sm transition-colors"
+                                :style="{ border: '1px solid var(--border-color)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-primary)' }">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div v-if="toModal">
+           
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      
+      <div 
+        @click="close" 
+        class="fixed inset-0 bg-gray-900 opacity-75"
+        aria-hidden="true"
+      ></div>
+
+      <div 
+        class="bg-white rounded-lg shadow-2xl max-w-sm w-full z-10 p-6 transform transition-all sm:my-8 sm:align-middle sm:max-w-lg"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="flex justify-between items-center border-b pb-3">
+            <h3 class="text-lg font-semibold text-gray-900">Modal Title</h3>
+            <button 
+                @click="close" 
+                class="text-gray-400 hover:text-gray-600"
+                aria-label="Close modal"
+            >
+                &times; </button>
+        </div>
+
+        <div class="py-4">
+          <slot>
+            <p>This is the default modal content.</p>
+          </slot>
+        </div>
+
+        <div class="flex justify-end pt-3 border-t">
+            <slot name="footer">
+                <button 
+                    @click="close" 
+                    class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700"
+                >
+                    Close
+                </button>
+            </slot>
+        </div>
+
+      </div>
+    </div>
+ 
+        </div>
+    </script>
+
+    <!-- Template 7: Mail Modal Component -->
+    <script type="text/html" id="mail-modal-template">
+        <div v-if="mail" class="draggable-modal" :class="{ 'dragging': isDragging }" :style="windowStyle">
+            <new-mail-component v-if="isReply || isForward"
+                                :reply-to="mail"
+                                :users="users"
+                                :jurisdictions="jurisdictions"
+                                @close="$emit('close')"
+                                @send="$emit('send', $event)"
+                                @open-window="$emit('open-window')" />
+            <div ref="modalContent"
+                 class="rounded-lg shadow-2xl flex flex-col"
+                 :style="{
+          backgroundColor: 'var(--bg-primary)',
+          width: '1000px',
+          maxWidth: '90vw',
+          height: '80vh',
+          maxHeight: '80vh'
+        }">
+
+                <div ref="dragHandle"
+                     class="drag-handle flex items-center justify-between p-4 cursor-move"
+                     :style="{ borderBottom: '1px solid var(--border-color)' }">
+                    <h2 class="text-lg font-semibold" :style="{ color: 'var(--text-primary)' }">{{ mail.subject }}</h2>
+                    <button @click="$emit('close')" :style="{ color: 'var(--text-secondary)' }">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-6">
+                    <div class="max-w-3xl">
+                        <div class="flex items-start gap-4 mb-6">
+                            <div class="w-12 h-12 rounded-full text-white flex items-center justify-center font-semibold"
+                                 :style="{ backgroundColor: 'var(--accent-blue)' }">
+                                {{ mail.avatar }}
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <h3 class="font-semibold" :style="{ color: 'var(--text-primary)' }">{{ mail.from }}</h3>
+                                </div>
+                                <p class="text-sm" :style="{ color: 'var(--text-secondary)' }">{{ mail.email }}</p>
+                                <p class="text-sm mt-1" :style="{ color: 'var(--text-secondary)' }">To: me</p>
+                            </div>
+                        </div>
+
+                        <div class="prose prose-sm max-w-none">
+                            <div class="whitespace-pre-wrap leading-relaxed" :style="{ color: 'var(--text-tertiary)' }" v-html="mail.body"></div>
+                        </div>
+
+                        <div v-if="mail.replies && mail.replies.length > 0" class="mt-8 space-y-6">
+                            <div v-for="reply in mail.replies" :key="reply.id" class="pl-8" :style="{ borderLeft: '3px solid var(--accent-blue)' }">
+                                <div class="flex items-start gap-4 mb-4">
+                                    <div class="w-10 h-10 rounded-full text-white flex items-center justify-center font-semibold text-sm"
+                                         :style="{ backgroundColor: 'var(--accent-blue)' }">
+                                        {{ reply.avatar }}
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <h4 class="font-semibold text-sm" :style="{ color: 'var(--text-primary)' }">{{ reply.from }}</h4>
+                                            <span class="text-xs" :style="{ color: 'var(--text-secondary)' }">{{ formatFullDate(reply.date) }}</span>
+                                        </div>
+                                        <p class="text-sm" :style="{ color: 'var(--text-secondary)' }">{{ reply.email }}</p>
+                                    </div>
+                                </div>
+                                <div class="whitespace-pre-wrap text-sm leading-relaxed" :style="{ color: 'var(--text-tertiary)' }">{{ reply.body }}</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 flex items-center justify-between text-sm" :style="{ borderTop: '1px solid var(--border-color)', color: 'var(--text-secondary)' }">
+                            <p>{{ formatFullDate(mail.date) }}</p>
+                        </div>
+
+                        <div class="mt-8 pt-6" :style="{ borderTop: '1px solid var(--border-color)' }">
+                            <div class="flex gap-3">
+                                <button @click="$emit('reply', mail)"
+                                        class="px-4 py-2 text-white rounded-md transition-colors font-medium text-sm"
+                                        :style="{ backgroundColor: 'var(--accent-blue)' }">
+                                    Reply
+                                </button>
+                                <button @click="$emit('reply-all', mail)"
+                                        class="px-4 py-2 rounded-md transition-colors font-medium text-sm"
+                                        :style="{ border: '1px solid var(--border-color)', color: 'var(--text-primary)', backgroundColor: 'var(--bg-primary)' }">
+                                    Reply All
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </script>
+
+    <!-- Template 8: Compose Modal Component -->
+    <script type="text/html" id="compose-modal-template">
+        <div v-if="show" class="draggable-modal" :class="{ 'dragging': isDragging }" :style="windowStyle">
+            <new-mail-component :reply-to="replyTo"
+                                :users="users"
+                                :jurisdictions="jurisdictions"
+                                @close="$emit('close')"
+                                @send="$emit('send', $event)"
+                                @open-window="$emit('open-window')" />
+        </div>
+    </script>
+
+    <!-- Template 9: Main App Component -->
+    <script type="text/html" id="app-template">
+        <div class="flex flex-col h-screen" :class="{ 'dark': isDark }" style="background-color: var(--bg-primary);">
+            <!-- Progress Bar -->
+            <div v-if="uploadProgress > 0 && uploadProgress < 100" class="progress-bar" :style="{ transform: 'scaleX(' + (uploadProgress / 100) + ')' }"></div>
+
+            <!-- Loading Overlay -->
+            <div v-if="loading" class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+
+            <!-- Toast Notification -->
+            <toast-notification :show="showToast"
+                                :message="toastMessage"
+                                :type="toastType"
+                                @close="hideToast"></toast-notification>
+
+            <!-- Header -->
+            <header-component :search-query="searchQuery"
+                              :is-dark="isDark"
+                              @toggle-mobile-sidebar="toggleMobileSidebar"
+                              @toggle-sidebar="toggleSidebar"
+                              @update:searchQuery="searchQuery = $event"
+                              @toggle-search-filters="toggleSearchFilters"
+                              @toggle-layout-menu="toggleLayoutMenu"
+                              @toggle-theme="toggleTheme"
+                              @compose="openCompose" />
+
+            <!-- Main Content Area -->
+            <div class="flex-1 flex overflow-hidden">
+                <!-- Left Sidebar - Hidden in two-view layout -->
+                <left-menu-component v-if="layout !== 'two-view'"
+                                     :class="[
+            'fixed md:relative z-40 md:z-0',
+            'h-full',
+            showMobileSidebar ? 'block' : 'hidden md:block'
+          ]"
+                                     :collapsed="sidebarCollapsed"
+                                     :current-folder="currentFolder"
+                                     :folders="folders"
+                                     :unread-count="unreadCount"
+                                     @compose="openCompose"
+                                     @folder-change="handleFolderChange" />
+
+                <!-- Mail List - Hidden on mobile when mail is selected in single-view mode -->
+                <mail-list-component :class="[
+            'flex-shrink-0',
+            layout === 'single-view' && selectedMail ? 'hidden' : 'block',
+            layout === 'two-view' ? 'w-full md:w-1/2' : 'w-full md:w-80 lg:w-96'
+          ]"
+                                     :mails="displayedMails"
+                                     :selected-mail="selectedMail"
+                                     :is-loading-more="isLoadingMore"
+                                     @select="selectMail"
+                                     @toggle-star="toggleStar"
+                                     @reply="handleReply"
+                                     @sort-change="handleSortChange"
+                                     @mark-read="markAsRead"
+                                     @delete-mail="deleteMail"
+                                     @scroll="handleScroll" />
+
+                <!-- Mail Detail / Compose Column - Only shown in three-view and two-view on desktop -->
+                <div v-if="(selectedMail || composing) && !shouldOpenAsModal"
+                     :class="[
+            'flex-1 flex flex-col overflow-hidden',
+            layout === 'single-view' ? 'w-full' : '',
+            layout === 'two-view' ? 'w-full md:w-1/2' : 'hidden md:flex pl-3'
+          ]"
+                     style="border-left: 1px solid var(--border-color);">
+                    <view-mail-component v-if="!composing && selectedMail"
+                                         :mail="selectedMail"
+                                         :can-navigate="{ prev: canNavigatePrev, next: canNavigateNext }"
+                                         @close="handleCloseMailDetail"
+                                         @toggle-star="toggleStar"
+                                         @reply="handleReply"
+                                         @reply-all="handleReplyAll"
+                                         @forward="handleForward"
+                                         @prev="navigatePrev"
+                                         @next="navigateNext"
+                                         @mark-unread="markAsUnread"
+                                         @move-to="moveTo"
+                                         @delete="deleteMail"
+                                         @open-window="openMailAsWindow" />
+
+                    <new-mail-component v-if="composing && !composeAsWindow"
+                                        :reply-to="replyToMail"
+                                        :users="users"
+                                        :jurisdictions="jurisdictions"
+                                        @close="composing = false; replyToMail = null"
+                                        @send="handleSend"
+                                        @open-window="openComposeAsWindow" />
+                </div>
+
+                <!-- Empty state for three-view layout -->
+                <div v-if="!selectedMail && !composing && layout === 'three-view'"
+                     class="hidden md:flex flex-1 items-center justify-center"
+                     style="background-color: var(--bg-primary); border-left: 1px solid var(--Left-sidemenu-topborder);">
+                    <div class="text-center" style="color: var(--text-secondary);">
+                        <svg class="w-24 h-24 mx-auto mb-4 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <p class="text-lg">Select a message to read</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile FAB button for new message -->
+            <button @click="openCompose"
+                    class="md:hidden fixed bottom-6 right-6 w-14 h-14 rounded-full shadow-lg flex items-center justify-center z-50"
+                    style="background-color: var(--accent-blue);">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+            </button>
+
+            <!-- Mail Detail Modal -->
+            <mail-modal-component v-if="mailAsWindow"
+                                  :mail="mailAsWindow"
+                                  :initial-position="mailWindowPosition"
+                                  :users="users"
+                                  :jurisdictions="jurisdictions"
+                                  @close="mailAsWindow = null"
+                                  @reply="handleReply"
+                                  @reply-all="handleReplyAll"
+                                  @send="handleSend" />
+
+            <!-- Compose Modal -->
+            <compose-modal-component v-if="composeAsWindow"
+                                     :show="true"
+                                     :reply-to="replyToMail"
+                                     :users="users"
+                                     :jurisdictions="jurisdictions"
+                                     :initial-position="composeWindowPosition"
+                                     @close="composeAsWindow = false; replyToMail = null"
+                                     @send="handleSend" />
+
+            <!-- Layout Menu -->
+            <!-- Improve layout menu with better positioning and clearer labels -->
+            <div v-if="showLayoutMenu"
+                 @click.self="showLayoutMenu = false"
+                 class="fixed inset-0 z-40">
+                <div class="absolute right-4 top-16 w-56 rounded-lg shadow-xl z-50 overflow-hidden" :style="{ backgroundColor: 'var(--bg-primary)', border: '1px solid var(--border-color)' }">
+                    <div class="py-1">
+                        <button type="button"
+                                @click="setLayout('three-view')"
+                                class="w-full text-left px-4 py-3 text-sm transition-colors flex items-center gap-3"
+                                :style="{
+                color: 'var(--text-primary)',
+                backgroundColor: layout === 'three-view' ? 'var(--hover-bg)' : 'transparent',
+                borderLeft: layout === 'three-view' ? '3px solid var(--accent-blue)' : '3px solid transparent'
+              }">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4H5a2 2 0 00-2 2v14a2 2 0 002 2h4m0-18v18m0-18h6m-6 0v18m6-18h4a2 2 0 012 2v14a2 2 0 01-2 2h-4m-6 0h6" />
+                            </svg>
+                            <div>
+                                <div class="font-medium">Three Columns</div>
+                                <div class="text-xs opacity-70">Sidebar, List, Detail</div>
+                            </div>
+                        </button>
+                        <button type="button"
+                                @click="setLayout('two-view')"
+                                class="w-full text-left px-4 py-3 text-sm transition-colors flex items-center gap-3"
+                                :style="{
+                color: 'var(--text-primary)',
+                backgroundColor: layout === 'two-view' ? 'var(--hover-bg)' : 'transparent',
+                borderLeft: layout === 'two-view' ? '3px solid var(--accent-blue)' : '3px solid transparent'
+              }">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4H5a2 2 0 00-2 2v14a2 2 0 002 2h4m0-18v18m0-18h10a2 2 0 012 2v14a2 2 0 01-2 2H9" />
+                            </svg>
+                            <div>
+                                <div class="font-medium">Two Columns</div>
+                                <div class="text-xs opacity-70">List and Detail</div>
+                            </div>
+                        </button>
+                        <button type="button"
+                                @click="setLayout('single-view')"
+                                class="w-full text-left px-4 py-3 text-sm transition-colors flex items-center gap-3"
+                                :style="{
+                color: 'var(--text-primary)',
+                backgroundColor: layout === 'single-view' ? 'var(--hover-bg)' : 'transparent',
+                borderLeft: layout === 'single-view' ? '3px solid var(--accent-blue)' : '3px solid transparent'
+              }">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                            <div>
+                                <div class="font-medium">Single Column</div>
+                                <div class="text-xs opacity-70">Mobile view</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Filters Panel -->
+            <div v-if="showSearchFilters" class="absolute top-16 left-1/2 transform -translate-x-1/2 w-full max-w-3xl filter-panel z-50">
+                <div class="space-y-3">
+                    <!-- From and To Users with Multi-Select -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium mb-1" :style="{ color: 'var(--text-primary)' }">From User</label>
+                            <div class="multi-select-container">
+                                <div class="multi-select-input"
+                                     @click="toggleDropdown('fromUser')"
+                                     tabindex="0">
+                                    <span v-if="advancedFilters.fromUsers.length === 0" :style="{ color: 'var(--text-secondary)' }">Select users...</span>
+                                    <span v-for="userId in advancedFilters.fromUsers"
+                                          :key="userId"
+                                          class="multi-select-tag">
+                                        {{ getUserName(userId) }}
+                                        <button type="button" @click.stop="removeFromFilter('fromUsers', userId)">&times;</button>
+                                    </span>
+                                </div>
+                                <div v-if="dropdownOpen === 'fromUser'" class="multi-select-dropdown">
+                                    <div class="multi-select-search">
+                                        <input v-model="searchFromUser"
+                                               type="text"
+                                               placeholder="Search users..."
+                                               @click.stop>
+                                    </div>
+                                    <div v-for="user in filteredFromUsers"
+                                         :key="user.id"
+                                         class="multi-select-option"
+                                         @click="toggleUserSelection('fromUsers', user.id)">
+                                        <input type="checkbox"
+                                               :checked="advancedFilters.fromUsers.includes(user.id)"
+                                               @click.stop>
+                                        <span>{{ user.name }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1" :style="{ color: 'var(--text-primary)' }">To User</label>
+                            <div class="multi-select-container">
+                                <div class="multi-select-input"
+                                     @click="toggleDropdown('toUser')"
+                                     tabindex="0">
+                                    <span v-if="advancedFilters.toUsers.length === 0" :style="{ color: 'var(--text-secondary)' }">Select users...</span>
+                                    <span v-for="userId in advancedFilters.toUsers"
+                                          :key="userId"
+                                          class="multi-select-tag">
+                                        {{ getUserName(userId) }}
+                                        <button type="button" @click.stop="removeFromFilter('toUsers', userId)">&times;</button>
+                                    </span>
+                                </div>
+                                <div v-if="dropdownOpen === 'toUser'" class="multi-select-dropdown">
+                                    <div class="multi-select-search">
+                                        <input v-model="searchToUser"
+                                               type="text"
+                                               placeholder="Search users..."
+                                               @click.stop>
+                                    </div>
+                                    <div v-for="user in filteredToUsers"
+                                         :key="user.id"
+                                         class="multi-select-option"
+                                         @click="toggleUserSelection('toUsers', user.id)">
+                                        <input type="checkbox"
+                                               :checked="advancedFilters.toUsers.includes(user.id)"
+                                               @click.stop>
+                                        <span>{{ user.name }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Unit From and To with Multi-Select -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium mb-1" :style="{ color: 'var(--text-primary)' }">Unit From</label>
+                            <div class="multi-select-container">
+                                <div class="multi-select-input"
+                                     @click="toggleDropdown('unitFrom')"
+                                     tabindex="0">
+                                    <span v-if="advancedFilters.unitFromList.length === 0" :style="{ color: 'var(--text-secondary)' }">Select units...</span>
+                                    <span v-for="unit in advancedFilters.unitFromList"
+                                          :key="unit"
+                                          class="multi-select-tag">
+                                        {{ unit }}
+                                        <button type="button" @click.stop="removeFromFilter('unitFromList', unit)">&times;</button>
+                                    </span>
+                                </div>
+                                <div v-if="dropdownOpen === 'unitFrom'" class="multi-select-dropdown">
+                                    <div class="multi-select-search">
+                                        <input v-model="searchUnitFrom"
+                                               type="text"
+                                               placeholder="Search units..."
+                                               @click.stop>
+                                    </div>
+                                    <div v-for="unit in filteredUnitsFrom"
+                                         :key="unit"
+                                         class="multi-select-option"
+                                         @click="toggleUnitSelection('unitFromList', unit)">
+                                        <input type="checkbox"
+                                               :checked="advancedFilters.unitFromList.includes(unit)"
+                                               @click.stop>
+                                        <span>{{ unit }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1" :style="{ color: 'var(--text-primary)' }">Unit To</label>
+                            <div class="multi-select-container">
+                                <div class="multi-select-input"
+                                     @click="toggleDropdown('unitTo')"
+                                     tabindex="0">
+                                    <span v-if="advancedFilters.unitToList.length === 0" :style="{ color: 'var(--text-secondary)' }">Select units...</span>
+                                    <span v-for="unit in advancedFilters.unitToList"
+                                          :key="unit"
+                                          class="multi-select-tag">
+                                        {{ unit }}
+                                        <button type="button" @click.stop="removeFromFilter('unitToList', unit)">&times;</button>
+                                    </span>
+                                </div>
+                                <div v-if="dropdownOpen === 'unitTo'" class="multi-select-dropdown">
+                                    <div class="multi-select-search">
+                                        <input v-model="searchUnitTo"
+                                               type="text"
+                                               placeholder="Search units..."
+                                               @click.stop>
+                                    </div>
+                                    <div v-for="unit in filteredUnitsTo"
+                                         :key="unit"
+                                         class="multi-select-option"
+                                         @click="toggleUnitSelection('unitToList', unit)">
+                                        <input type="checkbox"
+                                               :checked="advancedFilters.unitToList.includes(unit)"
+                                               @click.stop>
+                                        <span>{{ unit }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PF Inbox with Multi-Select -->
+                    <div>
+                        <label class="block text-xs font-medium mb-1" :style="{ color: 'var(--text-primary)' }">PF Inbox</label>
+                        <div class="multi-select-container">
+                            <div class="multi-select-input"
+                                 @click="toggleDropdown('pfInbox')"
+                                 tabindex="0">
+                                <span v-if="advancedFilters.pfInboxList.length === 0" :style="{ color: 'var(--text-secondary)' }">Select PF...</span>
+                                <span v-for="pf in advancedFilters.pfInboxList"
+                                      :key="pf"
+                                      class="multi-select-tag">
+                                    {{ pf }}
+                                    <button type="button" @click.stop="removeFromFilter('pfInboxList', pf)">&times;</button>
+                                </span>
+                            </div>
+                            <div v-if="dropdownOpen === 'pfInbox'" class="multi-select-dropdown">
+                                <div class="multi-select-search">
+                                    <input v-model="searchPF"
+                                           type="text"
+                                           placeholder="Search PF..."
+                                           @click.stop>
+                                </div>
+                                <div v-for="user in filteredPFUsers"
+                                     :key="user.id"
+                                     class="multi-select-option"
+                                     @click="togglePFSelection(user.pf)">
+                                    <input type="checkbox"
+                                           :checked="advancedFilters.pfInboxList.includes(user.pf)"
+                                           @click.stop>
+                                    <span>{{ user.pf }} - {{ user.name }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message Type -->
+                    <div>
+                        <label class="block text-xs font-medium mb-1" :style="{ color: 'var(--text-primary)' }">Message Type</label>
+                        <div class="flex gap-4">
+                            <label class="flex items-center gap-2 text-sm" :style="{ color: 'var(--text-primary)' }">
+                                <input v-model="advancedFilters.messageType" type="radio" value="all" name="messageType">
+                                All
+                            </label>
+                            <label class="flex items-center gap-2 text-sm" :style="{ color: 'var(--text-primary)' }">
+                                <input v-model="advancedFilters.messageType" type="radio" value="message" name="messageType">
+                                Message
+                            </label>
+                            <label class="flex items-center gap-2 text-sm" :style="{ color: 'var(--text-primary)' }">
+                                <input v-model="advancedFilters.messageType" type="radio" value="bolo" name="messageType">
+                                BOLO
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Date Range -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium mb-1" :style="{ color: 'var(--text-primary)' }">From Date</label>
+                            <input v-model="advancedFilters.dateFrom" type="date" class="filter-input text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1" :style="{ color: 'var(--text-primary)' }">To Date</label>
+                            <input v-model="advancedFilters.dateTo" type="date" class="filter-input text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Quick Date Filter -->
+                    <div>
+                        <label class="block text-xs font-medium mb-1" :style="{ color: 'var(--text-primary)' }">Quick Date Filter</label>
+                        <select v-model="advancedFilters.dateRange" @change="applyDateRange(advancedFilters.dateRange)" class="filter-input text-sm">
+                            <option value="all">All time</option>
+                            <option value="today">Today</option>
+                            <option value="week">Last 7 days</option>
+                            <option value="month">Last 30 days</option>
+                        </select>
+                    </div>
+
+                    <!-- Checkboxes -->
+                    <div class="flex items-center gap-4 flex-wrap">
+                        <label class="flex items-center gap-2 text-sm" :style="{ color: 'var(--text-primary)' }">
+                            <input v-model="advancedFilters.starred" type="checkbox" class="rounded">
+                            Starred only
+                        </label>
+                        <label class="flex items-center gap-2 text-sm" :style="{ color: 'var(--text-primary)' }">
+                            <input v-model="advancedFilters.hasAttachment" type="checkbox" class="rounded">
+                            Has attachment
+                        </label>
+                        <label class="flex items-center gap-2 text-sm" :style="{ color: 'var(--text-primary)' }">
+                            <input v-model="advancedFilters.includeViewed" type="checkbox" class="rounded">
+                            Include viewed messages
+                        </label>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-2">
+                        <button type="button"
+                                @click="applyFilters"
+                                class="flex-1 px-3 py-1.5 text-white rounded text-sm font-medium"
+                                :style="{ backgroundColor: 'var(--accent-blue)' }">
+                            Apply Filters
+                        </button>
+                        <button type="button"
+                                @click="clearFilters"
+                                class="px-3 py-1.5 rounded text-sm font-medium"
+                                :style="{ border: '1px solid var(--border-color)', color: 'var(--text-primary)' }">
+                            Clear
+                        </button>
+                        <button type="button"
+                                @click="exportToExcel"
+                                class="px-3 py-1.5 rounded text-sm font-medium"
+                                :style="{ border: '1px solid var(--border-color)', color: 'var(--text-primary)' }"
+                                title="Export to Excel">
+                            <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Excel
+                        </button>
+                        <button type="button"
+                                @click="printMessages"
+                                class="px-3 py-1.5 rounded text-sm font-medium"
+                                :style="{ border: '1px solid var(--border-color)', color: 'var(--text-primary)' }"
+                                title="Print">
+                            <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                            </svg>
+                            Print
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </script>
+    <!-- Template 10: Toast Notification Component -->
+    <script type="text/html" id="toast-notification-template">
+        <transition name="slide-in-out">
+            <div v-if="show" :class="['toast', type]" class="toast-notification">
+                {{ message }}
+            </div>
+        </transition>
+    </script>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        const apiService = {
+            async getMails(params = {}) { // Added params for pagination/filtering
+                try {
+                    const response = await axios.get('./public/mail.json', { params });
+                    return {
+                        mails: response.data.mails || [],
+                        users: response.data.users || [],
+                        jurisdictions: response.data.jurisdictions || []
+                    };
+                } catch (error) {
+                    console.error('Error loading mails:', error);
+                    return { mails: [], users: [], jurisdictions: [] };
+                }
+            },
+
+            async sendMail(mailData) {
+                // Simulate API call
+                return new Promise((resolve, reject) => {
+                    setTimeout(() => {
+                        console.log('Simulating sendMail:', mailData);
+                        if (Math.random() > 0.1) { // Simulate success most of the time
+                            resolve({ success: true, id: Date.now() });
+                        } else {
+                            reject(new Error('Failed to send message'));
+                        }
+                    }, 1500);
+                });
+            },
+
+            async markAsRead(mailId) {
+                // Simulate API call
+                return new Promise((resolve) => {
+                    setTimeout(() => resolve({ success: true }), 300);
+                });
+            },
+
+            async markAsUnread(mailId) {
+                // Simulate API call
+                return new Promise((resolve) => {
+                    setTimeout(() => resolve({ success: true }), 300);
+                });
+            },
+
+            async toggleStar(mailId) {
+                // Simulate API call
+                return new Promise((resolve) => {
+                    setTimeout(() => resolve({ success: true }), 300);
+                });
+            },
+
+            async deleteMail(mailId) {
+                // Simulate API call
+                return new Promise((resolve) => {
+                    setTimeout(() => resolve({ success: true }), 500);
+                });
+            },
+
+            // Added search endpoint simulation
+            async searchMails(filters) {
+                console.log("API Search Mails with filters:", filters);
+                // In a real app, this would fetch filtered data from a backend API
+                // For now, we'll just return mock data based on the existing getMails
+                // This mock implementation assumes filters will be applied client-side in the filteredMails computed property
+                // A better approach for a real app is to implement actual backend filtering.
+                const response = await axios.get('./public/mail.json'); // Fetch all data again
+                return {
+                    mails: response.data.mails.filter(mail => {
+                        // Placeholder for actual backend filtering logic
+                        // For demonstration, let's just return a subset
+                        return mail.id % 2 === 0; // Return only even IDs for mock filtering
+                    }),
+                    users: response.data.users,
+                    jurisdictions: response.data.jurisdictions
+                };
+            }
+        };
+
+        // Component Definitions
+        const HeaderComponent = {
+            template: '#header-template',
+            props: ['searchQuery', 'isDark'],
+            emits: ['update:searchQuery', 'toggle-mobile-sidebar', 'toggle-sidebar', 'toggle-search-filters', 'toggle-layout-menu', 'toggle-theme', 'compose']
+        };
+
+        const LeftMenuComponent = {
+            template: '#left-menu-template',
+            props: ['show', 'collapsed', 'currentFolder', 'folders', 'unreadCount'],
+            emits: ['compose', 'folder-change']
+        };
+
+        const MailCardComponent = {
+            template: '#mail-card-template',
+            props: ['mail', 'isSelected'],
+            emits: ['select', 'toggle-star', 'reply'],
+            data() {
+                return {
+                    expanded: false,
+                    hover: false
+                };
+            },
+            methods: {
+                handleCardClick() {
+                    // On mobile or in two-column view, toggle expanded
+                    if (window.innerWidth < 768 || this.$parent.layout === 'two-view') {
+                        this.expanded = !this.expanded;
+                    } else {
+                        // On desktop in three-column view, select the mail
+                        this.$emit('select', this.mail);
+                    }
+                },
+                toggleExpanded() {
+                    this.expanded = !this.expanded;
+                },
+                formatDate(date) {
+                    const d = new Date(date);
+                    const now = new Date();
+                    const diff = now - d;
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+                    if (days === 0) return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+                    if (days === 1) return 'Yesterday';
+                    if (days < 7) return d.toLocaleDateString('en-US', { weekday: 'short' });
+                    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                }
+            }
+        };
+
+        const MailListComponent = {
+            template: '#mail-list-template',
+            props: ['mails', 'selectedMail', 'isLoadingMore'],
+            emits: ['select', 'toggle-star', 'reply', 'sort-change', 'mark-read', 'delete-mail', 'scroll'],
+            data() {
+                return {
+                    sortBy: 'date-desc'
+                };
+            },
+            methods: {
+                markAllAsRead() {
+                    this.mails.forEach(mail => {
+                        if (!mail.read) {
+                            this.$emit('mark-read', mail);
+                        }
+                    });
+                },
+                toggleStarSelected() {
+                    if (this.selectedMail) {
+                        this.$emit('toggle-star', this.selectedMail);
+                    }
+                },
+                deleteSelected() {
+                    if (this.selectedMail && confirm('Are you sure you want to delete this message?')) {
+                        this.$emit('delete-mail', this.selectedMail);
+                    }
+                }
+            }
+        };
+
+        const ViewMailComponent = {
+            template: '#view-mail-template',
+            props: ['mail', 'canNavigate'],
+            emits: ['close', 'toggle-star', 'reply', 'reply-all', 'forward', 'prev', 'next', 'mark-unread', 'move-to', 'delete', 'open-window'],
+            data() {
+                return {
+                    repliesCollapsed: true
+                };
+            },
+            methods: {
+                formatFullDate(dateString) {
+                    const date = new Date(dateString);
+                    return date.toLocaleString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                        hour: 'numeric',
+                        minute: '2-digit'
+                    });
+                }
+            }
+        };
+
+        const NewMailComponent = {
+            template: '#new-mail-template',
+            props: ['replyTo', 'users', 'jurisdictions'],
+            emits: ['close', 'send', 'open-window'],
+            data() {
+                return {
+                    sendAsBolo: false,
+                    selectedJuris: '',
+                    pfSearch: '',
+                    selectedPFList: [],
+                    filteredPF: [],
+                    showPFDropdown: false,
+                    unitSearch: '',
+                    selectedUnits: [],
+                    availableUnits: ['Unit A', 'Unit B', 'Unit C', 'Unit D', 'Unit E'],
+                    showUnitDropdown: false,
+                    toSearch: '',
+                    selectedToUsers: [],
+                    filteredToUsers: [],
+                    showToDropdown: false,
+                    subject: '',
+                    message: '',
+                    sendAsTextMessage: false,
+                    sendAsEmail: true,
+                    attachments: [],
+                    // Rich Text Editor state
+                    fontSize: '14px',
+                    fontFamily: 'Arial',
+                    textColor: '#000000',
+                    showEmojiPicker: false,
+                    emojis: ['😊', '😂', '❤️', '👍', '🎉', '🔥', '✨', '💯', '🚀', '⭐', '👏', '💪', '🙌', '✅', '❌', '⚠️', '📌', '📍', '🔔', '💡'],
+                    showMentionDropdown: false,
+                    mentionUsers: [],
+                    mentionPosition: { x: 0, y: 0 },
+                    dragActive: false,
+                    toModal:false
+                };
+            },
+            mounted() {
+                this.filteredPF = this.users;
+                this.filteredToUsers = this.users;
+
+                if (this.replyTo) {
+                    this.subject = this.replyTo.subject.startsWith('Re:') ? this.replyTo.subject : 'Re: ' + this.replyTo.subject;
+
+                    // For reply all, add all recipients
+                    if (this.replyTo.replyAll && this.replyTo.to) {
+                        const toUsers = this.replyTo.to.split(',').map(email => email.trim());
+                        toUsers.forEach(email => {
+                            const user = this.users.find(u => u.email === email);
+                            if (user && !this.selectedToUsers.find(u => u.id === user.id)) {
+                                this.selectedToUsers.push(user);
+                            }
+                        });
+                    }
+                }
+
+                // Close dropdowns when clicking outside
+                document.addEventListener('click', this.handleClickOutside);
+            },
+            beforeUnmount() {
+                document.removeEventListener('click', this.handleClickOutside);
+            },
+            methods: {
+                openModal()
+                {
+                    alert("select")
+                    this.toModal=true;
+                },
+                filterPF() {
+                    if (this.pfSearch.trim()) {
+                        this.filteredPF = this.users.filter(user =>
+                            user.pf && (user.pf.toLowerCase().includes(this.pfSearch.toLowerCase()) ||
+                                user.name.toLowerCase().includes(this.pfSearch.toLowerCase()))
+                        );
+                    } else {
+                        this.filteredPF = this.users;
+                    }
+                },
+                addPF(user) {
+                    if (!this.selectedPFList.find(pf => pf.id === user.id)) {
+                        this.selectedPFList.push(user);
+                    }
+                    this.pfSearch = '';
+                    this.showPFDropdown = false;
+                },
+                removePF(user) {
+                    this.selectedPFList = this.selectedPFList.filter(pf => pf.id !== user.id);
+                },
+                addUnit(unit) {
+                    if (!this.selectedUnits.includes(unit)) {
+                        this.selectedUnits.push(unit);
+                    }
+                    this.unitSearch = '';
+                    this.showUnitDropdown = false;
+                },
+                removeUnit(unit) {
+                    this.selectedUnits = this.selectedUnits.filter(u => u !== unit);
+                },
+                filterToUsers() {
+                    if (this.toSearch.trim()) {
+                        this.filteredToUsers = this.users.filter(user =>
+                            user.name.toLowerCase().includes(this.toSearch.toLowerCase()) ||
+                            user.email.toLowerCase().includes(this.toSearch.toLowerCase())
+                        );
+                    } else {
+                        this.filteredToUsers = this.users;
+                    }
+                },
+                addToUser(user) {
+                    if (!this.selectedToUsers.find(u => u.id === user.id)) {
+                        this.selectedToUsers.push(user);
+                    }
+                    this.toSearch = '';
+                    this.showToDropdown = false;
+                },
+                removeToUser(user) {
+                    this.selectedToUsers = this.selectedToUsers.filter(u => u.id !== user.id);
+                },
+                handleClickOutside(e) {
+                    if (!e.target.closest('.relative')) {
+                        this.showPFDropdown = false;
+                        this.showUnitDropdown = false;
+                        this.showToDropdown = false;
+                    }
+                    if (this.showEmojiPicker && !e.target.closest('.emoji-picker') && !e.target.closest('.format-btn')) {
+                        this.showEmojiPicker = false;
+                    }
+                },
+                updateMessage() {
+                    this.message = this.$refs.editor.innerHTML;
+                },
+                applyFormat(command, value = null) {
+                    document.execCommand(command, false, value);
+                    this.$refs.editor.focus();
+                },
+                insertErrorBox() {
+                    const errorBox = '<div style="background-color: #fee; border-left: 4px solid #f00; padding: 12px; margin: 8px 0; border-radius: 4px;">Your error message here</div>';
+                    document.execCommand('insertHTML', false, errorBox);
+                    this.message = this.$refs.editor.innerHTML;
+                },
+                insertSuccessBox() {
+                    const successBox = '<div style="background-color: #efe; border-left: 4px solid #0f0; padding: 12px; margin: 8px 0; border-radius: 4px;">Your success message here</div>';
+                    document.execCommand('insertHTML', false, successBox);
+                    this.message = this.$refs.editor.innerHTML;
+                },
+                insertEmoji(emoji) {
+                    document.execCommand('insertText', false, emoji);
+                    this.showEmojiPicker = false;
+                    this.message = this.$refs.editor.innerHTML;
+                    this.$refs.editor.focus();
+                },
+                handleMention(e) {
+                    const text = this.$refs.editor.innerText;
+                    const selection = window.getSelection();
+                    if (!selection.rangeCount) return;
+                    const range = selection.getRangeAt(0);
+                    const cursorPos = range.startOffset;
+                    const preCaretText = range.startContainer.nodeValue || '';
+                    const lastAtIndex = preCaretText.lastIndexOf('@', cursorPos - 1);
+
+                    if (lastAtIndex !== -1 && cursorPos - lastAtIndex <= 20) { // Check if '@' is within a reasonable distance
+                        const searchTerm = preCaretText.substring(lastAtIndex + 1, cursorPos);
+                        this.mentionUsers = this.users.filter(user =>
+                            user.name.toLowerCase().includes(searchTerm.toLowerCase())
+                        );
+
+                        if (this.mentionUsers.length > 0) {
+                            const rect = range.getBoundingClientRect();
+                            this.mentionPosition = {
+                                x: rect.left + window.scrollX,
+                                y: rect.bottom + window.scrollY
+                            };
+                            this.showMentionDropdown = true;
+                        } else {
+                            this.showMentionDropdown = false;
+                        }
+                    } else {
+                        this.showMentionDropdown = false;
+                    }
+                },
+                insertMention(user) {
+                    const selection = window.getSelection();
+                    if (!selection.rangeCount) return;
+                    const range = selection.getRangeAt(0);
+                    const preCaretText = range.startContainer.nodeValue || '';
+                    const lastAtIndex = preCaretText.lastIndexOf('@', range.startOffset - 1);
+
+                    if (lastAtIndex !== -1) {
+                        const textNode = range.startContainer;
+                        const textContent = textNode.nodeValue;
+                        const beforeAt = textContent.substring(0, lastAtIndex);
+                        const afterMention = textContent.substring(range.startOffset);
+
+                        textNode.nodeValue = beforeAt + '@' + user.name + ' ' + afterMention;
+
+                        // Move cursor after the inserted mention
+                        range.setStart(textNode, beforeAt.length + user.name.length + 2); // +2 for '@' and space
+                        range.collapse(true);
+                        selection.removeAllRanges();
+                        selection.addRange(range);
+                    }
+
+                    this.showMentionDropdown = false;
+                    this.message = this.$refs.editor.innerHTML;
+                    this.$refs.editor.focus();
+                },
+                handleFileSelect(e) {
+                    const files = Array.from(e.target.files);
+                    this.processFiles(files);
+                },
+                handleDrop(e) {
+                    this.dragActive = false;
+                    const files = Array.from(e.dataTransfer.files);
+                    this.processFiles(files);
+                },
+                processFiles(files) {
+                    files.forEach(file => {
+                        if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                                this.attachments.push({
+                                    name: file.name,
+                                    size: file.size,
+                                    type: file.type,
+                                    preview: e.target.result
+                                });
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                },
+                removeFile(index) {
+                    this.attachments.splice(index, 1);
+                },
+                formatFileSize(bytes) {
+                    if (bytes < 1024) return bytes + ' B';
+                    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+                    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+                },
+                handleSubmit() {
+                    const mailData = {
+                        sendAsBolo: this.sendAsBolo,
+                        juris: this.selectedJuris,
+                        pf: this.selectedPFList.map(pf => pf.pf).join(', '),
+                        units: this.selectedUnits.join(', '),
+                        to: this.selectedToUsers.map(u => u.email).join(', '),
+                        subject: this.subject,
+                        body: this.message || this.$refs.editor.innerHTML, // Use innerHTML if message is empty
+                        sendAsTextMessage: this.sendAsTextMessage,
+                        sendAsEmail: this.sendAsEmail,
+                        attachments: this.attachments,
+                        replyTo: this.replyTo?.id
+                    };
+                    this.$emit('send', mailData);
+                },
+                sendAsShiftNotes() {
+                    const mailData = {
+                        sendAsBolo: this.sendAsBolo,
+                        juris: this.selectedJuris,
+                        pf: this.selectedPFList.map(pf => pf.pf).join(', '),
+                        units: this.selectedUnits.join(', '),
+                        to: this.selectedToUsers.map(u => u.email).join(', '),
+                        subject: this.subject,
+                        body: this.message || this.$refs.editor.innerHTML,
+                        isShiftNote: true,
+                        attachments: this.attachments,
+                        replyTo: this.replyTo?.id
+                    };
+                    this.$emit('send', mailData);
+                }
+            }
+        };
+
+        const MailModalComponent = {
+            template: '#mail-modal-template',
+            props: ['mail', 'initialPosition', 'users', 'jurisdictions'], // Added users and jurisdictions props
+            emits: ['close', 'reply', 'reply-all', 'send'], // Added send emit
+            data() {
+                return {
+                    isDragging: false,
+                    dragStartX: 0,
+                    dragStartY: 0,
+                    windowX: 100,
+                    windowY: 50,
+                    isReply: false, // New flag for reply/forward
+                    isForward: false,
+                };
+            },
+            computed: {
+                windowStyle() {
+                    return {
+                        left: this.windowX + 'px',
+                        top: this.windowY + 'px'
+                    };
+                }
+            },
+            mounted() {
+                if (this.initialPosition) {
+                    this.windowX = this.initialPosition.x;
+                    this.windowY = this.initialPosition.y;
+                }
+                this.$refs.dragHandle.addEventListener('mousedown', this.startDrag);
+                document.addEventListener('mousemove', this.drag);
+                document.addEventListener('mouseup', this.stopDrag);
+            },
+            beforeUnmount() {
+                document.removeEventListener('mousemove', this.drag);
+                document.removeEventListener('mouseup', this.stopDrag);
+            },
+            methods: {
+                startDrag(e) {
+                    this.isDragging = true;
+                    this.dragStartX = e.clientX - this.windowX;
+                    this.dragStartY = e.clientY - this.windowY;
+                },
+                drag(e) {
+                    if (!this.isDragging) return;
+                    this.windowX = e.clientX - this.dragStartX;
+                    this.windowY = e.clientY - this.dragStartY;
+                },
+                stopDrag() {
+                    this.isDragging = false;
+                },
+                formatFullDate(dateString) {
+                    const date = new Date(dateString);
+                    return date.toLocaleString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                        hour: 'numeric',
+                        minute: '2-digit'
+                    });
+                }
+            }
+        };
+
+        const ComposeModalComponent = {
+            template: '#compose-modal-template',
+            props: ['show', 'replyTo', 'users', 'jurisdictions', 'initialPosition'],
+            emits: ['close', 'send', 'open-window'],
+            data() {
+                return {
+                    isDragging: false,
+                    dragStartX: 0,
+                    dragStartY: 0,
+                    windowX: 150,
+                    windowY: 100
+                };
+            },
+            computed: {
+                windowStyle() {
+                    return {
+                        left: this.windowX + 'px',
+                        top: this.windowY + 'px'
+                    };
+                }
+            },
+            mounted() {
+                if (this.initialPosition) {
+                    this.windowX = this.initialPosition.x;
+                    this.windowY = this.initialPosition.y;
+                }
+                this.addDragListeners();
+            },
+            beforeUnmount() {
+                this.removeDragListeners();
+            },
+            methods: {
+                addDragListeners() {
+                    const modal = this.$el;
+                    if (!modal) return;
+
+                    const header = modal.querySelector('.flex.items-center.justify-between');
+                    if (!header) return;
+
+                    header.style.cursor = 'move';
+                    header.addEventListener('mousedown', this.startDrag);
+                },
+                removeDragListeners() {
+                    const modal = this.$el;
+                    if (!modal) return;
+
+                    const header = modal.querySelector('.flex.items-center.justify-between');
+                    if (header) {
+                        header.removeEventListener('mousedown', this.startDrag);
+                    }
+                    document.removeEventListener('mousemove', this.drag);
+                    document.removeEventListener('mouseup', this.stopDrag);
+                },
+                startDrag(e) {
+                    this.isDragging = true;
+                    this.dragStartX = e.clientX - this.windowX;
+                    this.dragStartY = e.clientY - this.windowY;
+                    document.addEventListener('mousemove', this.drag);
+                    document.addEventListener('mouseup', this.stopDrag);
+                },
+                drag(e) {
+                    if (!this.isDragging) return;
+                    this.windowX = e.clientX - this.dragStartX;
+                    this.windowY = e.clientY - this.dragStartY;
+                },
+                stopDrag() {
+                    this.isDragging = false;
+                    document.removeEventListener('mousemove', this.drag);
+                    document.removeEventListener('mouseup', this.stopDrag);
+                }
+            }
+        };
+
+        const ToastNotificationComponent = {
+            template: '#toast-notification-template',
+            props: {
+                show: Boolean,
+                message: String,
+                type: {
+                    type: String,
+                    default: 'success'
+                }
+            },
+            emits: ['close']
+        };
+
+        const MailApp = {
+            template: '#app-template',
+            components: {
+                'header-component': HeaderComponent,
+                'left-menu-component': LeftMenuComponent,
+                'mail-card-component': MailCardComponent,
+                'mail-list-component': MailListComponent,
+                'view-mail-component': ViewMailComponent,
+                'new-mail-component': NewMailComponent,
+                'mail-modal-component': MailModalComponent,
+                'compose-modal-component': ComposeModalComponent,
+                'toast-notification': ToastNotificationComponent
+            },
+            data() {
+                return {
+                    mails: [],
+                    users: [],
+                    jurisdictions: [],
+                    selectedMail: null,
+                    currentFolder: 'inbox',
+                    searchQuery: '',
+                    isDark: false,
+                    showSidebar: true,
+                    sidebarCollapsed: false,
+                    showMobileSidebar: false,
+                    composing: false,
+                    composeAsWindow: false,
+                    replyToMail: null,
+                    mailAsWindow: null,
+                    composeWindowPosition: { x: 150, y: 100 },
+                    mailWindowPosition: { x: 200, y: 150 },
+                    layout: 'three-view',
+                    showLayoutMenu: false,
+                    showSearchFilters: false,
+                    advancedFilters: {
+                        fromUsers: [],
+                        toUsers: [],
+                        unitFromList: [],
+                        unitToList: [],
+                        pfInboxList: [],
+                        messageType: 'all',
+                        dateFrom: '',
+                        dateTo: '',
+                        dateRange: 'all',
+                        starred: false,
+                        hasAttachment: false,
+                        includeViewed: true
+                    },
+                    sortBy: 'date-desc',
+                    loading: false,
+                    uploadProgress: 0,
+                    toastMessage: '',
+                    toastType: 'success',
+                    showToast: false,
+                    displayLimit: 20,
+                    isLoadingMore: false,
+                    dropdownOpen: null,
+                    searchFromUser: '',
+                    searchToUser: '',
+                    searchUnitFrom: '',
+                    searchUnitTo: '',
+                    searchPF: '',
+                    unitsList: ['Unit A', 'Unit B', 'Unit C', 'Unit D', 'Unit E'],
+                    drafts: []
+                };
+            },
+            computed: {
+                shouldOpenAsModal() {
+                    return this.layout === 'single-view' || window.innerWidth < 768;
+                },
+                folders() {
+                    return [
+                        { id: 'inbox', name: 'Inbox', icon: 'M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4', count: this.unreadCount },
+                        { id: 'sent', name: 'Sent', icon: 'M12 19l9 2-9-18-9 18 9-2zm0 0v-8', count: 0 },
+                        { id: 'drafts', name: 'Drafts', icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z', count: this.drafts.length },
+                        { id: 'starred', name: 'Starred', icon: 'M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z', count: 0 }
+                    ];
+                },
+                currentFolderTitle() {
+                    const folder = this.folders.find(f => f.id === this.currentFolder);
+                    return folder ? folder.name : 'Inbox';
+                },
+                // Filtered mails computed property for new filter logic
+                filteredMails() {
+                    let filtered = this.mails.filter(mail => {
+                        // Folder filter
+                        if (this.currentFolder === 'inbox' && mail.folder && mail.folder !== 'inbox') return false;
+                        if (this.currentFolder === 'sent' && mail.folder !== 'sent') return false;
+                        if (this.currentFolder === 'drafts' && mail.folder !== 'drafts') return false;
+                        if (this.currentFolder === 'starred' && !mail.starred) return false;
+
+                        // If no folder property, default to inbox
+                        if (!mail.folder && this.currentFolder !== 'inbox' && this.currentFolder !== 'starred') return false;
+
+                        // Search query
+                        if (this.searchQuery) {
+                            const query = this.searchQuery.toLowerCase();
+                            const matchesSearch =
+                                mail.subject?.toLowerCase().includes(query) ||
+                                mail.from?.toLowerCase().includes(query) ||
+                                mail.body?.toLowerCase().includes(query); // Simplified search
+                            if (!matchesSearch) return false;
+                        }
+
+                        // Advanced Filters (These are simplified mocks, actual backend filtering is needed)
+                        if (this.advancedFilters.fromUsers.length > 0 && !this.advancedFilters.fromUsers.includes(mail.fromUserId)) return false;
+                        if (this.advancedFilters.toUsers.length > 0 && !mail.to?.some(t => this.advancedFilters.toUsers.includes(t.id))) return false;
+                        if (this.advancedFilters.unitFromList.length > 0 && !this.advancedFilters.unitFromList.includes(mail.fromUnit)) return false;
+                        if (this.advancedFilters.unitToList.length > 0 && !mail.to?.some(t => t.unit && this.advancedFilters.unitToList.includes(t.unit))) return false;
+                        if (this.advancedFilters.pfInboxList.length > 0 && !mail.to?.some(t => t.pf && this.advancedFilters.pfInboxList.includes(t.pf))) return false;
+                        if (this.advancedFilters.messageType !== 'all' && mail.messageType !== this.advancedFilters.messageType) return false;
+                        if (this.advancedFilters.starred && !mail.starred) return false;
+                        if (this.advancedFilters.hasAttachment && (!mail.attachments || mail.attachments.length === 0)) return false;
+                        if (!this.advancedFilters.includeViewed && mail.read) return false;
+
+                        // Date filters
+                        if (this.advancedFilters.dateFrom) {
+                            const mailDate = new Date(mail.date);
+                            const fromDate = new Date(this.advancedFilters.dateFrom);
+                            if (mailDate < fromDate) return false;
+                        }
+                        if (this.advancedFilters.dateTo) {
+                            const mailDate = new Date(mail.date);
+                            const toDate = new Date(this.advancedFilters.dateTo);
+                            toDate.setHours(23, 59, 59);
+                            if (mailDate > toDate) return false;
+                        }
+
+                        return true;
+                    });
+
+                    // Sort
+                    if (this.sortBy === 'date-desc') {
+                        filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    } else if (this.sortBy === 'date-asc') {
+                        filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
+                    } else if (this.sortBy === 'subject') {
+                        filtered.sort((a, b) => (a.subject || '').localeCompare(b.subject || ''));
+                    } else if (this.sortBy === 'from') {
+                        filtered.sort((a, b) => (a.from || '').localeCompare(b.from || ''));
+                    }
+
+                    return filtered;
+                },
+                displayedMails() {
+                    return this.filteredMails.slice(0, this.displayLimit);
+                },
+                hasMoreMails() {
+                    return this.filteredMails.length > this.displayLimit;
+                },
+                unreadCount() {
+                    return this.mails.filter(m => !m.read && (!m.folder || m.folder === 'inbox')).length;
+                },
+                // Computed properties for multi-select filtering and display
+                filteredFromUsers() {
+                    if (!this.searchFromUser) return this.users;
+                    return this.users.filter(u =>
+                        u.name.toLowerCase().includes(this.searchFromUser.toLowerCase()) ||
+                        u.email.toLowerCase().includes(this.searchFromUser.toLowerCase())
+                    );
+                },
+                filteredToUsers() {
+                    if (!this.searchToUser) return this.users;
+                    return this.users.filter(u =>
+                        u.name.toLowerCase().includes(this.searchToUser.toLowerCase()) ||
+                        u.email.toLowerCase().includes(this.searchToUser.toLowerCase())
+                    );
+                },
+                filteredUnitsFrom() {
+                    if (!this.searchUnitFrom) return this.unitsList;
+                    return this.unitsList.filter(u =>
+                        u.toLowerCase().includes(this.searchUnitFrom.toLowerCase())
+                    );
+                },
+                filteredUnitsTo() {
+                    if (!this.searchUnitTo) return this.unitsList;
+                    return this.unitsList.filter(u =>
+                        u.toLowerCase().includes(this.searchUnitTo.toLowerCase())
+                    );
+                },
+                filteredPFUsers() {
+                    if (!this.searchPF) return this.users;
+                    return this.users.filter(u =>
+                        u.pf?.toLowerCase().includes(this.searchPF.toLowerCase()) ||
+                        u.name.toLowerCase().includes(this.searchPF.toLowerCase())
+                    );
+                },
+                canNavigatePrev() {
+                    if (!this.selectedMail) return false;
+                    const index = this.filteredMails.findIndex(m => m.id === this.selectedMail.id);
+                    return index > 0;
+                },
+                canNavigateNext() {
+                    if (!this.selectedMail) return false;
+                    const index = this.filteredMails.findIndex(m => m.id === this.selectedMail.id);
+                    return index < this.filteredMails.length - 1;
+                },
+            },
+            async mounted() {
+                await this.loadData();
+
+                // Select first mail by default if available and not in single-view mode that opens modals
+                if (this.displayedMails.length > 0 && !this.selectedMail && !this.shouldOpenAsModal) {
+                    this.selectedMail = this.displayedMails[0];
+                }
+
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.get('new') === 'true') {
+                    this.openCompose();
+                }
+
+                window.addEventListener('resize', this.handleResize);
+            },
+            beforeUnmount() {
+                window.removeEventListener('resize', this.handleResize);
+            },
+            methods: {
+                loadMoreMails() {
+                    if (this.hasMoreMails && !this.isLoadingMore) {
+                        this.isLoadingMore = true;
+                        setTimeout(() => {
+                            this.displayLimit += 20;
+                            this.isLoadingMore = false;
+                        }, 500);
+                    }
+                },
+                handleScroll(e) {
+                    const { scrollTop, scrollHeight, clientHeight } = e.target;
+                    if (scrollHeight - scrollTop <= clientHeight + 100) {
+                        this.loadMoreMails();
+                    }
+                },
+                exportToExcel() {
+                    this.showToastNotification('Exporting to Excel...', 'info');
+                    const data = this.filteredMails.map(mail => ({
+                        From: mail.from,
+                        Subject: mail.subject,
+                        Date: new Date(mail.date).toLocaleString(),
+                        Read: mail.read ? 'Yes' : 'No',
+                        Starred: mail.starred ? 'Yes' : 'No',
+                        Type: mail.messageType || 'message'
+                    }));
+
+                    if (data.length === 0) {
+                        this.showToastNotification('No messages to export.', 'warning');
+                        return;
+                    }
+
+                    const csv = [
+                        Object.keys(data[0]).join(','),
+                        ...data.map(row => Object.values(row).join(','))
+                    ].join('\n');
+
+                    const blob = new Blob([csv], { type: 'text/csv' });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `messages_${new Date().toISOString().split('T')[0]}.csv`;
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+
+                    setTimeout(() => {
+                        this.showToastNotification('Export completed', 'success');
+                    }, 1000);
+                },
+
+                printMessages() {
+                    this.showToastNotification('Preparing to print...', 'info');
+                    window.print();
+                    setTimeout(() => {
+                        this.showToastNotification('Print dialog opened', 'success');
+                    }, 1000);
+                },
+                showToastNotification(message, type = 'success') {
+                    this.toastMessage = message;
+                    this.toastType = type;
+                    this.showToast = true;
+                    setTimeout(() => {
+                        this.hideToast();
+                    }, 3000);
+                },
+                hideToast() {
+                    this.showToast = false;
+                },
+
+                async loadData() {
+                    try {
+                        this.loading = true;
+                        const data = await apiService.getMails();
+                        this.mails = data.mails || [];
+                        this.users = data.users || [];
+                        this.jurisdictions = data.jurisdictions || [];
+
+                        if (this.mails.length > 0 && !this.selectedMail && !this.shouldOpenAsModal) {
+                            this.selectedMail = this.mails[0];
+                        }
+
+                        this.loading = false;
+                    } catch (error) {
+                        console.error('Error loading data:', error);
+                        this.showToastNotification('Failed to load messages', 'error');
+                        this.loading = false;
+                    }
+                },
+
+                async applyFilters() {
+                    try {
+                        this.loading = true;
+                        this.showSearchFilters = false;
+
+                        // Simulate API call with filters
+                        const response = await apiService.searchMails({
+                            ...this.advancedFilters,
+                            searchQuery: this.searchQuery, // Include general search query
+                            sortBy: this.sortBy,
+                            currentFolder: this.currentFolder
+                        });
+
+                        this.mails = response.mails;
+                        this.displayLimit = 20; // Reset display limit after filtering
+                        this.selectedMail = null; // Deselect any currently selected mail
+                        this.showToastNotification('Filters applied successfully', 'success');
+                    } catch (error) {
+                        console.error('Error applying filters:', error);
+                        this.showToastNotification('Failed to apply filters', 'error');
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                async loadMoreMails() {
+                    if (this.hasMoreMails && !this.isLoadingMore) {
+                        try {
+                            this.isLoadingMore = true;
+                            const offset = this.displayLimit;
+                            // Simulate fetching more data with current filters
+                            const response = await apiService.getMails({
+                                offset,
+                                limit: 20,
+                                folder: this.currentFolder,
+                                searchQuery: this.searchQuery,
+                                sortBy: this.sortBy,
+                                ...this.advancedFilters // Spread advanced filters
+                            });
+                            this.mails = [...this.mails, ...response.mails];
+                            this.displayLimit += 20;
+                            this.showToastNotification('Loaded more messages', 'info');
+                        } catch (error) {
+                            console.error('Error loading more mails:', error);
+                            this.showToastNotification('Failed to load more messages', 'error');
+                        } finally {
+                            this.isLoadingMore = false;
+                        }
+                    }
+                },
+
+                async markAsRead(mail) {
+                    if (mail.read) return; // Don't do anything if already read
+                    try {
+                        await apiService.markAsRead(mail.id);
+                        mail.read = true;
+                        this.showToastNotification('Message marked as read', 'success');
+                    } catch (error) {
+                        console.error('Error marking as read:', error);
+                        this.showToastNotification('Failed to update message', 'error');
+                    }
+                },
+
+                async markAsUnread(mail) {
+                    try {
+                        await apiService.markAsUnread(mail.id);
+                        mail.read = false;
+                        this.showToastNotification('Message marked as unread', 'success');
+                    } catch (error) {
+                        console.error('Error marking as unread:', error);
+                        this.showToastNotification('Failed to update message', 'error');
+                    }
+                },
+
+                async toggleStar(mail) {
+                    try {
+                        await apiService.toggleStar(mail.id);
+                        mail.starred = !mail.starred;
+                        this.showToastNotification(
+                            mail.starred ? 'Message starred' : 'Message unstarred',
+                            'success'
+                        );
+                    } catch (error) {
+                        console.error('Error toggling star:', error);
+                        this.showToastNotification('Failed to update message', 'error');
+                    }
+                },
+
+                selectMail(mail) {
+                    this.selectedMail = mail;
+                    this.composing = false;
+                    if (!mail.read) {
+                        this.markAsRead(mail);
+                    }
+                },
+                async deleteMail(mail) {
+                    if (!confirm('Are you sure you want to delete this message?')) return;
+                    try {
+                        await apiService.deleteMail(mail.id);
+                        const index = this.mails.findIndex(m => m.id === mail.id);
+                        if (index > -1) {
+                            this.mails.splice(index, 1);
+                        }
+                        if (this.selectedMail && this.selectedMail.id === mail.id) {
+                            this.selectedMail = null;
+                        }
+                        this.showToastNotification('Message deleted', 'success');
+                    } catch (error) {
+                        console.error('Error deleting mail:', error);
+                        this.showToastNotification('Failed to delete message', 'error');
+                    }
+                },
+                handleFolderChange(folder) {
+                    this.currentFolder = folder;
+                    this.selectedMail = null;
+                    this.composing = false;
+                    this.applyFilters(); // Re-apply filters when folder changes
+                },
+                openCompose() {
+                    if (this.shouldOpenAsModal) {
+                        this.composeAsWindow = true;
+                    } else {
+                        this.composing = true;
+                        this.replyToMail = null;
+                        this.composeAsWindow = false;
+                    }
+                    this.showMobileSidebar = false;
+                },
+                openComposeAsWindow() {
+                    this.composing = false;
+                    this.composeAsWindow = true;
+                    this.showMobileSidebar = false;
+                },
+                openMailAsWindow() {
+                    this.mailAsWindow = this.selectedMail;
+                    this.showMobileSidebar = false;
+                },
+                handleReply(mail) {
+                    this.replyToMail = mail;
+                    if (this.shouldOpenAsModal) {
+                        this.composeAsWindow = true;
+                    } else {
+                        this.composing = true;
+                        this.composeAsWindow = false;
+                    }
+                    this.selectedMail = null;
+                    this.showMobileSidebar = false;
+                },
+                handleReplyAll(mail) {
+                    this.replyToMail = { ...mail, replyAll: true }; // Indicate reply all
+                    if (this.shouldOpenAsModal) {
+                        this.composeAsWindow = true;
+                    } else {
+                        this.composing = true;
+                        this.composeAsWindow = false;
+                    }
+                    this.selectedMail = null;
+                    this.showMobileSidebar = false;
+                },
+                handleForward(mail) {
+                    this.replyToMail = { ...mail, subject: 'Fwd: ' + mail.subject };
+                    if (this.shouldOpenAsModal) {
+                        this.composeAsWindow = true;
+                    } else {
+                        this.composing = true;
+                        this.composeAsWindow = false;
+                    }
+                    this.selectedMail = null;
+                    this.showMobileSidebar = false;
+                },
+                async handleSend(mailData) {
+                    this.uploadProgress = 0;
+                    const progressInterval = setInterval(() => {
+                        if (this.uploadProgress < 90) {
+                            this.uploadProgress += Math.random() * 10;
+                        }
+                    }, 100);
+
+                    try {
+                        await apiService.sendMail(mailData);
+                        clearInterval(progressInterval);
+                        this.uploadProgress = 100;
+                        setTimeout(() => { this.uploadProgress = 0; }, 500);
+
+                        this.composing = false;
+                        this.composeAsWindow = false;
+                        this.replyToMail = null;
+
+                        this.showToastNotification('Message sent successfully', 'success');
+                        await this.loadData(); // Reload data to reflect sent messages
+                    } catch (error) {
+                        console.error('Error sending mail:', error);
+                        clearInterval(progressInterval);
+                        this.uploadProgress = 0;
+                        this.showToastNotification('Failed to send message', 'error');
+                    }
+                },
+                navigatePrev() {
+                    const index = this.filteredMails.findIndex(m => m.id === this.selectedMail.id);
+                    if (index > 0) {
+                        this.selectMail(this.filteredMails[index - 1]);
+                    }
+                },
+                navigateNext() {
+                    const index = this.filteredMails.findIndex(m => m.id === this.selectedMail.id);
+                    if (index < this.filteredMails.length - 1) {
+                        this.selectMail(this.filteredMails[index + 1]);
+                    }
+                },
+                moveTo(folder) {
+                    if (this.selectedMail) {
+                        this.selectedMail.folder = folder;
+                        // You might want to trigger a backend update here
+                    }
+                },
+                toggleTheme() {
+                    this.isDark = !this.isDark;
+                },
+                toggleSidebar() {
+                    this.sidebarCollapsed = !this.sidebarCollapsed;
+                },
+                toggleMobileSidebar() {
+                    this.showMobileSidebar = !this.showMobileSidebar;
+                    this.sidebarCollapsed = false; // Ensure sidebar is not collapsed on mobile toggle
+                },
+                setLayout(layout) {
+                    this.layout = layout;
+                    this.showLayoutMenu = false;
+
+                    // Close mobile sidebar when changing layout
+                    this.showMobileSidebar = false;
+
+                    // In single-view, if mail is selected, keep it selected but don't show in column
+                    if (layout === 'single-view' && this.selectedMail) {
+                        // Mail will be shown as modal via shouldOpenAsModal
+                    }
+                },
+                toggleLayoutMenu() {
+                    this.showLayoutMenu = !this.showLayoutMenu;
+                },
+                toggleSearchFilters() {
+                    this.showSearchFilters = !this.showSearchFilters;
+                },
+                applyDateRange(range) {
+                    this.advancedFilters.dateRange = range;
+                    const now = new Date();
+
+                    if (range === 'all') {
+                        this.advancedFilters.dateFrom = '';
+                        this.advancedFilters.dateTo = '';
+                    } else if (range === 'today') {
+                        this.advancedFilters.dateFrom = now.toISOString().split('T')[0];
+                        this.advancedFilters.dateTo = now.toISOString().split('T')[0];
+                    } else if (range === 'week') {
+                        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                        this.advancedFilters.dateFrom = weekAgo.toISOString().split('T')[0];
+                        this.advancedFilters.dateTo = now.toISOString().split('T')[0];
+                    } else if (range === 'month') {
+                        const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                        this.advancedFilters.dateFrom = monthAgo.toISOString().split('T')[0];
+                        this.advancedFilters.dateTo = now.toISOString().split('T')[0];
+                    }
+                },
+                clearFilters() {
+                    this.advancedFilters = {
+                        fromUsers: [],
+                        toUsers: [],
+                        unitFromList: [],
+                        unitToList: [],
+                        pfInboxList: [],
+                        messageType: 'all',
+                        dateFrom: '',
+                        dateTo: '',
+                        dateRange: 'all',
+                        starred: false,
+                        hasAttachment: false,
+                        includeViewed: true
+                    };
+                    this.searchFromUser = '';
+                    this.searchToUser = '';
+                    this.searchUnitFrom = '';
+                    this.searchUnitTo = '';
+                    this.searchPF = '';
+                    this.dropdownOpen = null;
+                    this.showSearchFilters = false;
+                    this.applyFilters(); // Re-apply filters to refresh the list
+                },
+                handleSortChange(sortBy) {
+                    this.sortBy = sortBy;
+                    this.applyFilters(); // Re-apply filters to sort the list
+                },
+                toggleDropdown(dropdown) {
+                    this.dropdownOpen = this.dropdownOpen === dropdown ? null : dropdown;
+                },
+                toggleUserSelection(filterKey, userId) {
+                    const index = this.advancedFilters[filterKey].indexOf(userId);
+                    if (index > -1) {
+                        this.advancedFilters[filterKey].splice(index, 1);
+                    } else {
+                        this.advancedFilters[filterKey].push(userId);
+                    }
+                },
+                toggleUnitSelection(filterKey, unit) {
+                    const index = this.advancedFilters[filterKey].indexOf(unit);
+                    if (index > -1) {
+                        this.advancedFilters[filterKey].splice(index, 1);
+                    } else {
+                        this.advancedFilters[filterKey].push(unit);
+                    }
+                },
+                togglePFSelection(pf) {
+                    const index = this.advancedFilters.pfInboxList.indexOf(pf);
+                    if (index > -1) {
+                        this.advancedFilters.pfInboxList.splice(index, 1);
+                    } else {
+                        this.advancedFilters.pfInboxList.push(pf);
+                    }
+                },
+                removeFromFilter(filterKey, value) {
+                    const index = this.advancedFilters[filterKey].indexOf(value);
+                    if (index > -1) {
+                        this.advancedFilters[filterKey].splice(index, 1);
+                    }
+                },
+                getUserName(userId) {
+                    const user = this.users.find(u => u.id === userId);
+                    return user ? user.name : userId;
+                },
+                handleResize() {
+                    if (window.innerWidth < 768) {
+                        this.sidebarCollapsed = false;
+                        if (this.layout === 'two-view' && (this.composing || this.selectedMail)) {
+                            if (this.composing) {
+                                this.composeAsWindow = true;
+                                this.composing = false;
+                            }
+                            if (this.selectedMail) {
+                                this.mailAsWindow = this.selectedMail;
+                                this.selectedMail = null;
+                            }
+                        }
+                    } else {
+                        if (this.layout === 'three-view' || this.layout === 'two-view') {
+                            this.showMobileSidebar = false;
+                        }
+                    }
+                },
+                handleCloseMailDetail() {
+                    if (this.layout === 'single-view') {
+                        this.mailAsWindow = null;
+                    } else {
+                        this.selectedMail = null;
+                    }
+                },
+            },
+            mounted() {
+                this.loadData();
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.multi-select-container')) {
+                        this.dropdownOpen = null;
+                    }
+                    if (!e.target.closest('.layout-menu-container')) { // This class isn't defined, assuming it should be related to where layout menu is rendered
+                        // Based on the structure, clicking outside the menu div should close it. The v-if handles it.
+                    }
+                });
+            }
+        };
+
+        const app = createApp(MailApp);
+
+        app.component('header-component', HeaderComponent);
+        app.component('left-menu-component', LeftMenuComponent);
+        app.component('mail-card-component', MailCardComponent);
+        app.component('mail-list-component', MailListComponent);
+        app.component('view-mail-component', ViewMailComponent);
+        app.component('new-mail-component', NewMailComponent);
+        app.component('mail-modal-component', MailModalComponent);
+        app.component('compose-modal-component', ComposeModalComponent);
+        app.component('toast-notification', ToastNotificationComponent);
+
+        app.mount('#app');
+    </script>
+    <script>
+        // DOM Elements
+        const triggerLabel = document.getElementById('triggerLabel');
+        const popupOverlay = document.getElementById('popupOverlay');
+        const closePopup = document.getElementById('closePopup');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const selectedUsersContainer = document.getElementById('selectedUsersContainer');
+        const searchInput = document.getElementById('searchInput');
+
+        // Sample user data
+        const sampleUsers = [
+            { id: 1, name: 'John Doe', email: 'john@example.com', avatar: 'JD' },
+            { id: 2, name: 'Jane Smith', email: 'jane@example.com', avatar: 'JS' },
+            { id: 3, name: 'Mike Johnson', email: 'mike@example.com', avatar: 'MJ' }
+        ];
+
+        let selectedUsers = [];
+
+        // Open popup when label is clicked
+        triggerLabel.addEventListener('click', () => {
+            popupOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        // Close popup functions
+        function closePopupFunc() {
+            popupOverlay.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close popup when close button is clicked
+        closePopup.addEventListener('click', closePopupFunc);
+
+        // Close popup when cancel button is clicked
+        cancelBtn.addEventListener('click', closePopupFunc);
+
+        // Close popup when clicking outside the content
+        popupOverlay.addEventListener('click', (e) => {
+            if (e.target === popupOverlay) {
+                closePopupFunc();
+            }
+        });
+
+        // Save button functionality
+        saveBtn.addEventListener('click', () => {
+            const name = document.getElementById('recipientName').value;
+            const email = document.getElementById('recipientEmail').value;
+            const type = document.getElementById('recipientType').value;
+
+            if (name && email) {
+                // Add new user to selected users
+                const newUser = {
+                    id: Date.now(),
+                    name: name,
+                    email: email,
+                    type: type,
+                    avatar: name.split(' ').map(n => n[0]).join('').toUpperCase()
+                };
+
+                addSelectedUser(newUser);
+                closePopupFunc();
+
+                // Clear form
+                document.getElementById('recipientName').value = '';
+                document.getElementById('recipientEmail').value = '';
+                document.getElementById('recipientType').value = 'individual';
+            }
+        });
+
+        // Add user to selected users
+        function addSelectedUser(user) {
+            if (!selectedUsers.find(u => u.id === user.id)) {
+                selectedUsers.push(user);
+                updateSelectedUsersDisplay();
+            }
+        }
+
+        // Remove user from selected users
+        function removeSelectedUser(user) {
+            selectedUsers = selectedUsers.filter(u => u.id !== user.id);
+            updateSelectedUsersDisplay();
+        }
+
+        // Update selected users display
+        function updateSelectedUsersDisplay() {
+            selectedUsersContainer.innerHTML = '';
+
+            selectedUsers.forEach(user => {
+                const userElement = document.createElement('div');
+                userElement.className = 'selected-user';
+                userElement.innerHTML = `
+                        <span class="font-medium">${user.name}</span>
+                        <button type="button" onclick="removeSelectedUser(${JSON.stringify(user).replace(/"/g, '&quot;')})">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    `;
+                selectedUsersContainer.appendChild(userElement);
+            });
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (!popupOverlay.classList.contains('active')) return;
+
+            if (e.key === 'Escape') {
+                closePopupFunc();
+            }
+        });
+
+        // Make removeSelectedUser function available globally
+        window.removeSelectedUser = removeSelectedUser;
+    </script>
+</body>
+</html>

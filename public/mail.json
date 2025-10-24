@@ -1,0 +1,389 @@
+{
+  "mails": [
+    {
+      "id": 1,
+      "from": "John Smith",
+      "email": "john.smith@phoenix.gov",
+      "avatar": "JS",
+      "subject": "Shift Report - Morning Patrol",
+      "body": "Morning patrol completed without incidents. All units reported in on time. Traffic was light on Main Street. Recommend increased presence near the school zone during afternoon hours.",
+      "date": "2024-01-15T08:30:00",
+      "read": false,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 2,
+      "from": "Sarah Johnson",
+      "email": "sarah.johnson@phoenix.gov",
+      "avatar": "SJ",
+      "subject": "BOLO: Stolen Vehicle - Blue Honda Civic",
+      "body": "BOLO for stolen vehicle. Blue 2020 Honda Civic, License Plate: ABC-1234. Last seen heading north on Highway 101. Suspect is male, approximately 30 years old, wearing dark clothing. Vehicle has front bumper damage. Contact dispatch immediately if spotted.",
+      "date": "2024-01-15T09:15:00",
+      "read": false,
+      "starred": true,
+      "folder": "inbox",
+      "messageType": "bolo",
+      "replies": []
+    },
+    {
+      "id": 3,
+      "from": "Mike Davis",
+      "email": "mike.davis@phoenix.gov",
+      "avatar": "MD",
+      "subject": "Equipment Maintenance Schedule",
+      "body": "Reminder: All units need to complete equipment checks by end of shift. Radio batteries should be replaced if showing less than 50% charge. Body cameras must be docked and charging. Report any malfunctioning equipment to the supervisor immediately.",
+      "date": "2024-01-15T07:00:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": [
+        {
+          "id": 31,
+          "from": "Tom Wilson",
+          "email": "tom.wilson@phoenix.gov",
+          "avatar": "TW",
+          "body": "Acknowledged. Unit 12 radio battery replaced. All equipment operational.",
+          "date": "2024-01-15T07:30:00"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "from": "Lisa Anderson",
+      "email": "lisa.anderson@phoenix.gov",
+      "avatar": "LA",
+      "subject": "Training Session - Next Week",
+      "body": "Mandatory training session scheduled for next Tuesday at 0900 hours. Topic: De-escalation Techniques and Community Policing. All patrol officers must attend. Please confirm your attendance by replying to this message.",
+      "date": "2024-01-14T16:45:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 5,
+      "from": "Robert Brown",
+      "email": "robert.brown@phoenix.gov",
+      "avatar": "RB",
+      "subject": "Incident Report - Traffic Accident",
+      "body": "Traffic accident reported at intersection of Oak Street and 5th Avenue. Two vehicles involved, no injuries. Units 5 and 7 responded. Scene cleared at 1430 hours. Full report to follow.",
+      "date": "2024-01-14T14:45:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 6,
+      "from": "Jennifer Lee",
+      "email": "jennifer.lee@phoenix.gov",
+      "avatar": "JL",
+      "subject": "Community Event - Saturday",
+      "body": "Community outreach event this Saturday from 1000-1400 hours at Central Park. Need volunteers for booth duty. Great opportunity to engage with residents. Sign up sheet available in break room.",
+      "date": "2024-01-14T11:20:00",
+      "read": true,
+      "starred": true,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 7,
+      "from": "David Martinez",
+      "email": "david.martinez@phoenix.gov",
+      "avatar": "DM",
+      "subject": "Weather Alert - Heavy Rain Expected",
+      "body": "Weather service has issued a heavy rain warning for tonight through tomorrow morning. Expect reduced visibility and slippery road conditions. Exercise caution during patrols. Watch for flooding in low-lying areas near the river.",
+      "date": "2024-01-13T18:00:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 8,
+      "from": "Emily White",
+      "email": "emily.white@phoenix.gov",
+      "avatar": "EW",
+      "subject": "Monthly Statistics Report",
+      "body": "December statistics are now available. Overall crime rate down 5% compared to last year. Traffic citations increased by 12%. Community satisfaction scores improved. Full report attached. Great work everyone!",
+      "date": "2024-01-13T09:30:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "attachments": [
+        {
+          "name": "december_stats.pdf",
+          "size": 245000,
+          "type": "application/pdf"
+        }
+      ],
+      "replies": []
+    },
+    {
+      "id": 9,
+      "from": "James Taylor",
+      "email": "james.taylor@phoenix.gov",
+      "avatar": "JT",
+      "subject": "BOLO: Missing Person - Elderly Male",
+      "body": "BOLO for missing person. John Doe, 75 years old, 5'10\", gray hair, last seen wearing blue jacket and khaki pants. Suffers from dementia. Last seen near Riverside Park at 1500 hours. Family is concerned. Contact dispatch with any information.",
+      "date": "2024-01-12T16:00:00",
+      "read": true,
+      "starred": true,
+      "folder": "inbox",
+      "messageType": "bolo",
+      "replies": [
+        {
+          "id": 91,
+          "from": "Officer Rodriguez",
+          "email": "rodriguez@phoenix.gov",
+          "avatar": "OR",
+          "body": "UPDATE: Missing person located safe at community center. Family notified.",
+          "date": "2024-01-12T18:30:00"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "from": "Patricia Garcia",
+      "email": "patricia.garcia@phoenix.gov",
+      "avatar": "PG",
+      "subject": "Shift Change Reminder",
+      "body": "Reminder: Shift change at 1800 hours. Please ensure all reports are completed before end of shift. Brief incoming shift on any ongoing situations. Check out all equipment properly.",
+      "date": "2024-01-12T17:30:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 11,
+      "from": "Christopher Moore",
+      "email": "christopher.moore@phoenix.gov",
+      "avatar": "CM",
+      "subject": "New Policy Update - Body Camera Usage",
+      "body": "Updated policy regarding body camera usage effective immediately. Cameras must be activated for all citizen interactions. Review full policy document in the shared drive. Questions should be directed to your supervisor.",
+      "date": "2024-01-11T10:00:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 12,
+      "from": "Amanda Clark",
+      "email": "amanda.clark@phoenix.gov",
+      "avatar": "AC",
+      "subject": "Parking Enforcement Schedule",
+      "body": "Updated parking enforcement schedule for downtown area. Increased enforcement during business hours 0800-1800. Focus on loading zones and handicap spaces. Coordinate with traffic division for special events.",
+      "date": "2024-01-11T08:15:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 13,
+      "from": "Daniel Rodriguez",
+      "email": "daniel.rodriguez@phoenix.gov",
+      "avatar": "DR",
+      "subject": "K-9 Unit Demonstration",
+      "body": "K-9 unit will be conducting a demonstration at the high school next Friday at 1000 hours. Officers interested in attending should notify their supervisor. Great community engagement opportunity.",
+      "date": "2024-01-10T14:20:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 14,
+      "from": "Michelle Thomas",
+      "email": "michelle.thomas@phoenix.gov",
+      "avatar": "MT",
+      "subject": "Evidence Room Audit",
+      "body": "Annual evidence room audit scheduled for next month. All officers must ensure evidence logs are up to date. Any discrepancies should be reported immediately. Audit team will be contacting officers as needed.",
+      "date": "2024-01-10T11:45:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 15,
+      "from": "Kevin Jackson",
+      "email": "kevin.jackson@phoenix.gov",
+      "avatar": "KJ",
+      "subject": "Overtime Opportunities",
+      "body": "Overtime shifts available for next week due to special event coverage. Contact scheduling office if interested. Priority given to officers with current certifications in crowd control.",
+      "date": "2024-01-09T16:00:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 16,
+      "from": "Stephanie Harris",
+      "email": "stephanie.harris@phoenix.gov",
+      "avatar": "SH",
+      "subject": "Wellness Program Update",
+      "body": "New wellness program launching next month. Includes fitness assessments, nutrition counseling, and stress management workshops. Sign-up information will be distributed next week. Participation is voluntary but encouraged.",
+      "date": "2024-01-09T09:30:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 17,
+      "from": "Brian Martin",
+      "email": "brian.martin@phoenix.gov",
+      "avatar": "BM",
+      "subject": "Vehicle Maintenance Alert",
+      "body": "Unit 8 patrol vehicle scheduled for maintenance tomorrow. Temporary assignment to Unit 15. Keys available at dispatch. Report any issues with replacement vehicle immediately.",
+      "date": "2024-01-08T17:00:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 18,
+      "from": "Nicole Thompson",
+      "email": "nicole.thompson@phoenix.gov",
+      "avatar": "NT",
+      "subject": "Court Appearance Schedule",
+      "body": "Court appearances scheduled for Officers Smith and Johnson next Tuesday at 0900 hours. Case files available in records. Dress uniform required. Contact prosecutor's office with any questions.",
+      "date": "2024-01-08T13:15:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 19,
+      "from": "Ryan Walker",
+      "email": "ryan.walker@phoenix.gov",
+      "avatar": "RW",
+      "subject": "Neighborhood Watch Meeting",
+      "body": "Neighborhood watch meeting scheduled for Thursday evening at 1900 hours at community center. Officer presence requested. Topics include recent crime trends and home security tips.",
+      "date": "2024-01-07T10:45:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    },
+    {
+      "id": 20,
+      "from": "Laura King",
+      "email": "laura.king@phoenix.gov",
+      "avatar": "LK",
+      "subject": "Holiday Schedule Posted",
+      "body": "Holiday schedule for next month now posted in break room. Submit time-off requests by end of week. Seniority will be considered for scheduling conflicts. Questions should be directed to scheduling office.",
+      "date": "2024-01-07T08:00:00",
+      "read": true,
+      "starred": false,
+      "folder": "inbox",
+      "messageType": "message",
+      "replies": []
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "name": "John Smith",
+      "email": "john.smith@phoenix.gov",
+      "avatar": "JS",
+      "pf": "PF-1001"
+    },
+    {
+      "id": 2,
+      "name": "Sarah Johnson",
+      "email": "sarah.johnson@phoenix.gov",
+      "avatar": "SJ",
+      "pf": "PF-1002"
+    },
+    {
+      "id": 3,
+      "name": "Mike Davis",
+      "email": "mike.davis@phoenix.gov",
+      "avatar": "MD",
+      "pf": "PF-1003"
+    },
+    {
+      "id": 4,
+      "name": "Lisa Anderson",
+      "email": "lisa.anderson@phoenix.gov",
+      "avatar": "LA",
+      "pf": "PF-1004"
+    },
+    {
+      "id": 5,
+      "name": "Robert Brown",
+      "email": "robert.brown@phoenix.gov",
+      "avatar": "RB",
+      "pf": "PF-1005"
+    },
+    {
+      "id": 6,
+      "name": "Jennifer Lee",
+      "email": "jennifer.lee@phoenix.gov",
+      "avatar": "JL",
+      "pf": "PF-1006"
+    },
+    {
+      "id": 7,
+      "name": "David Martinez",
+      "email": "david.martinez@phoenix.gov",
+      "avatar": "DM",
+      "pf": "PF-1007"
+    },
+    {
+      "id": 8,
+      "name": "Emily White",
+      "email": "emily.white@phoenix.gov",
+      "avatar": "EW",
+      "pf": "PF-1008"
+    },
+    {
+      "id": 9,
+      "name": "James Taylor",
+      "email": "james.taylor@phoenix.gov",
+      "avatar": "JT",
+      "pf": "PF-1009"
+    },
+    {
+      "id": 10,
+      "name": "Patricia Garcia",
+      "email": "patricia.garcia@phoenix.gov",
+      "avatar": "PG",
+      "pf": "PF-1010"
+    }
+  ],
+  "jurisdictions": [
+    "North District",
+    "South District",
+    "East District",
+    "West District",
+    "Central District",
+    "Harbor District"
+  ]
+}
